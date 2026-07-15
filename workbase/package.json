@@ -1,0 +1,22 @@
+{
+  "name": "workbase",
+  "version": "1.0.0",
+  "description": "Sistema multiagente para generar sitios web de micro-empresas",
+  "main": "orchestrator.js",
+  "type": "module",
+  "scripts": {
+    "start": "node orchestrator.js",
+    "new": "node orchestrator.js",
+    "test": "node test/uxui-structure.test.js"
+  },
+  "keywords": ["workbase", "multiagente", "micro-empresa"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "dotenv": "^16.4.5",
+    "fs-extra": "^11.2.0",
+    "inquirer": "^9.2.15",
+    "openai": "^4.52.7"
+  }
+}

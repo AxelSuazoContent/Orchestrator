@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Tienda — Tienda Online</title> <!-- #EDITAR — Título que aparece en la pestaña del navegador -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* #EDITAR — COLORES DE MARCA
+   Cambia estos valores hex para ajustar la paleta a tu marca.
+   --mag = color principal (botones, precios, acentos fuertes)
+   --fus = color secundario (etiquetas, textos destacados)
+   --rose = color de acento dorado (ofertas, detalles)
+   --papery / --cream = fondos suaves
+   --dark = color oscuro (footer, textos fuertes)
+*/
+:root{
+  --mag:#1f7a32;--fus:#2e9b46;--rose:#e6b800;--blush:#bfe3c8;
+  --papery:#eaf6ec;--cream:#fbfdf7;--white:#fff;
+  --dark:#101a12;--muted:#6c8a72;--border:#cfe9d4;
+  --font-heading:'Playfair Display',serif;--font-accent:'Cormorant Garamond',serif;--font-ui:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-ui);background:var(--cream);color:var(--dark);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+
+/* ════════════════════════════════
+   ANNOUNCEMENT BAR
+════════════════════════════════ */
+.ann{background:var(--mag);color:#fff;text-align:center;padding:.45rem 1rem;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;flex-shrink:0;}
+
+/* ════════════════════════════════
+   NAV
+════════════════════════════════ */
+nav{background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:300;flex-shrink:0;}
+.nav-top{display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;}
+.logo{font-family:var(--font-heading);font-size:1.3rem;color:var(--dark);text-decoration:none;display:flex;align-items:center;gap:.6rem;}
+.logo-icon{height:34px;width:34px;display:block;}
+.logo em{color:var(--mag);font-style:italic;}
+.nav-right{display:flex;align-items:center;gap:1rem;}
+.nav-links-desktop{display:flex;gap:0;list-style:none;}
+.nav-links-desktop a{padding:.5rem 1.1rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;transition:all .2s;cursor:pointer;}
+.nav-links-desktop a:hover,.nav-links-desktop a.active{color:var(--mag);border-bottom-color:var(--mag);}
+.icon-btn{background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--dark);position:relative;padding:.2rem;}
+.cbadge{position:absolute;top:-6px;right:-6px;background:var(--rose);color:#1a1a18;border-radius:50%;width:16px;height:16px;font-size:.58rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.hamburger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--dark);}
+
+/* mobile nav drawer */
+.mob-drawer{display:none;flex-direction:column;border-top:1px solid var(--border);background:var(--white);}
+.mob-drawer.open{display:flex;}
+.mob-drawer a{padding:.9rem 2rem;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);cursor:pointer;}
+.mob-drawer a:hover{color:var(--mag);}
+
+/* ════════════════════════════════
+   VIEW ROUTER
+════════════════════════════════ */
+.view{display:none;flex:1;}
+.view.active{display:flex;flex:1;flex-direction:column;}
+
+/* ════════════════════════════════
+   VIEW: INICIO (LANDING)
+════════════════════════════════ */
+.hero{
+  background:linear-gradient(150deg,var(--blush) 0%,var(--papery) 60%,var(--cream) 100%);
+  padding:6rem 2rem 5rem;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{content:'✨';position:absolute;top:2rem;left:3rem;font-size:5rem;opacity:.12;}
+.hero::after{content:'🌟';position:absolute;bottom:2rem;right:3rem;font-size:6rem;opacity:.1;}
+.hero-eye{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fus);margin-bottom:1rem;font-weight:500;}
+.hero-title{font-family:var(--font-heading);font-size:clamp(2.6rem,6vw,4.5rem);line-height:1.06;margin-bottom:1.1rem;}
+.hero-title em{color:var(--mag);font-style:italic;}
+.hero-sub{font-family:var(--font-accent);font-size:1.2rem;color:var(--muted);max-width:430px;margin:0 auto 2.2rem;line-height:1.7;}
+.btn{display:inline-block;padding:.82rem 2.1rem;border-radius:2px;font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all .2s;border:none;font-family:var(--font-ui);}
+.btn-primary{background:var(--mag);color:#fff;}
+.btn-primary:hover{background:var(--dark);}
+.btn-ghost{background:transparent;color:var(--mag);border:1px solid var(--blush);margin-left:.8rem;}
+.btn-ghost:hover{background:var(--papery);}
+
+/* promo strip */
+.strip{display:flex;overflow:hidden;background:var(--papery);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.65rem 0;}
+.strip-track{display:flex;gap:3rem;animation:scroll 20s linear infinite;white-space:nowrap;}
+@keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.strip-item{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fus);font-weight:500;display:flex;align-items:center;gap:.5rem;}
+.strip-item::before{content:'✦';font-size:.55rem;}
+
+/* features */
+.features{padding:4rem 2rem;display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;max-width:1200px;margin:0 auto;}
+.feat{text-align:center;padding:1.5rem;}
+.feat-icon{font-size:2.2rem;margin-bottom:.8rem;}
+.feat-title{font-family:var(--font-heading);font-size:1.05rem;margin-bottom:.4rem;}
+.feat-desc{font-size:.82rem;color:var(--muted);line-height:1.6;}
+
+/* bestsellers on landing */
+.home-cats{padding:1rem 2rem 4rem;max-width:1000px;margin:0 auto;width:100%;}
+.sec-label{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fus);font-weight:500;margin-bottom:.5rem;}
+.sec-title{font-family:var(--font-heading);font-size:1.7rem;margin-bottom:2rem;}
+.cat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.cat-card{background:var(--papery);border:1px solid var(--border);border-radius:4px;padding:2rem 1rem;text-align:center;cursor:pointer;transition:all .2s;}
+.cat-card:hover{background:var(--mag);color:#fff;transform:translateY(-2px);}
+.cat-card:hover .cat-card-label{color:#fff;}
+.cat-card:hover .cat-card-sub{color:rgba(255,255,255,.7);}
+.cat-card-icon{font-size:2.4rem;margin-bottom:.6rem;line-height:1;}
+.cat-card-label{font-family:var(--font-accent);font-size:1.1rem;font-weight:600;color:var(--dark);margin-bottom:.2rem;}
+.cat-card-sub{font-size:.72rem;color:var(--muted);letter-spacing:.05em;}
+
+/* instagram strip */
+.ig-section{background:var(--dark);color:#fff;padding:3rem 2rem;text-align:center;}
+.ig-section h2{font-family:var(--font-heading);font-size:1.5rem;margin-bottom:.4rem;}
+.ig-section p{color:var(--blush);font-size:.85rem;margin-bottom:1.5rem;}
+.ig-handle{font-size:1rem;font-weight:600;color:var(--rose);letter-spacing:.05em;}
+
+/* ════════════════════════════════
+   VIEW: NOSOTROS
+════════════════════════════════ */
+.about-hero{background:var(--dark);color:#fff;padding:5rem 2rem;text-align:center;}
+.about-hero h1{font-family:var(--font-heading);font-size:clamp(2rem,5vw,3.5rem);margin-bottom:.8rem;}
+.about-hero p{color:var(--blush);font-size:1rem;max-width:500px;margin:0 auto;}
+.about-body{max-width:800px;margin:0 auto;padding:4rem 2rem;}
+.about-block{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;margin-bottom:4rem;}
+.about-block.rev{direction:rtl;}
+.about-block.rev > *{direction:ltr;}
+.about-img-ph{height:340px;background:var(--papery);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:5rem;border:1px solid var(--border);overflow:hidden;}
+.about-img-ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.about-text .tag{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fus);font-weight:500;margin-bottom:.6rem;}
+.about-text h2{font-family:var(--font-heading);font-size:1.6rem;margin-bottom:.8rem;line-height:1.2;}
+.about-text p{font-size:.9rem;color:var(--muted);line-height:1.8;margin-bottom:.8rem;}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.2rem;background:var(--papery);padding:2.5rem;border-radius:4px;border:1px solid var(--border);}
+.val-item{text-align:center;}
+.val-icon{font-size:1.8rem;margin-bottom:.4rem;}
+.val-title{font-weight:600;font-size:.85rem;color:var(--mag);margin-bottom:.2rem;}
+.val-desc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+@media(max-width:640px){.about-block{grid-template-columns:1fr;gap:1.5rem;}.about-block.rev{direction:ltr;}}
+
+/* ════════════════════════════════
+   VIEW: CATÁLOGO
+════════════════════════════════ */
+.cat-bar{background:var(--white);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.bar-label{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-right:.3rem;}
+.pill{padding:.36rem .95rem;border-radius:2rem;border:1px solid var(--border);background:none;font-size:.76rem;color:var(--muted);cursor:pointer;transition:all .15s;font-family:var(--font-ui);}
+.pill:hover,.pill.active{background:var(--mag);color:#fff;border-color:var(--mag);}
+.bar-divider{width:1px;height:18px;background:var(--border);margin:0 .3rem;}
+.srch-wrap{margin-left:auto;position:relative;}
+.srch-wrap input{padding:.36rem 1rem .36rem 2rem;border:1px solid var(--border);border-radius:2rem;font-size:.8rem;width:190px;background:var(--cream);outline:none;font-family:var(--font-ui);color:var(--dark);}
+.srch-wrap input:focus{border-color:var(--rose);}
+.srch-icon{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--muted);pointer-events:none;}
+.catalog-wrap{padding:2.2rem 2rem 4rem;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.6rem;}
+.sec-head h2{font-family:var(--font-heading);font-size:1.5rem;}
+.sec-head span{font-size:.78rem;color:var(--muted);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(31,122,50,.09);}
+.card-img{height:200px;background:var(--papery);display:flex;align-items:center;justify-content:center;font-size:4.2rem;position:relative;overflow:hidden;}
+.card-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.badge{position:absolute;top:9px;left:9px;background:var(--mag);color:#fff;font-size:.6rem;font-weight:600;padding:.2rem .55rem;letter-spacing:.07em;text-transform:uppercase;border-radius:1px;}
+.badge.sale{background:var(--rose);color:#1a1a18;}
+.card-body{padding:.85rem 1rem 1rem;}
+.card-cat{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fus);margin-bottom:.2rem;font-weight:500;}
+.card-name{font-family:var(--font-accent);font-size:1.08rem;font-weight:600;margin-bottom:.12rem;color:var(--dark);}
+.card-sizes{font-size:.71rem;color:var(--muted);margin-bottom:.65rem;}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;}
+.card-actions{display:flex;gap:.5rem;}
+.card-price{font-size:.98rem;font-weight:700;color:var(--mag);}
+.card-price .old{font-size:.74rem;color:var(--blush);text-decoration:line-through;margin-left:.3rem;font-weight:400;}
+.add-btn{background:var(--dark);color:#fff;border:none;padding:.45rem .95rem;border-radius:2px;font-size:.73rem;font-weight:500;cursor:pointer;letter-spacing:.05em;transition:background .15s;font-family:var(--font-ui);}
+.add-btn:hover{background:var(--mag);}
+.look-btn{background:transparent;color:var(--dark);border:1px solid var(--border);padding:.45rem .95rem;border-radius:2px;font-size:.73rem;font-weight:500;cursor:pointer;letter-spacing:.05em;transition:all .15s;font-family:var(--font-ui);}
+.look-btn:hover{background:var(--papery);border-color:var(--mag);color:var(--mag);}
+.empty-state{text-align:center;padding:5rem 2rem;color:var(--muted);}
+.empty-state .eicon{font-size:3rem;margin-bottom:1rem;}
+
+/* ════════════════════════════════
+   VIEW: PEDIDO PERSONALIZADO
+════════════════════════════════ */
+.look-wrap{padding:2.5rem 2rem 4rem;max-width:1100px;margin:0 auto;flex:1;}
+.look-header{text-align:center;margin-bottom:2.5rem;}
+.look-header .tag{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fus);font-weight:500;margin-bottom:.5rem;}
+.look-header h2{font-family:var(--font-heading);font-size:2rem;margin-bottom:.5rem;}
+.look-header p{color:var(--muted);font-size:.88rem;max-width:480px;margin:0 auto;}
+.look-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;}
+
+/* IZQUIERDA: imagen de referencia */
+.look-left{}
+.upload-zone{
+  border:2px dashed var(--border);border-radius:6px;
+  padding:2.5rem 1.5rem;text-align:center;cursor:pointer;
+  background:var(--papery);transition:border-color .2s;margin-bottom:1rem;
+  position:relative;
+}
+.upload-zone:hover{border-color:var(--rose);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-icon{font-size:2.5rem;margin-bottom:.6rem;}
+.uz-title{font-family:var(--font-accent);font-size:1.1rem;font-weight:600;color:var(--dark);margin-bottom:.3rem;}
+.uz-sub{font-size:.78rem;color:var(--muted);}
+.preview-photo{display:none;width:100%;border-radius:6px;border:1px solid var(--border);max-height:380px;object-fit:contain;background:var(--white);}
+.preview-photo.show{display:block;}
+.reset-btn{display:none;margin-top:.6rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:2rem;padding:.35rem .9rem;font-size:.75rem;cursor:pointer;font-family:var(--font-ui);}
+.reset-btn:hover{border-color:var(--rose);color:var(--mag);}
+.reset-btn.show{display:block;}
+
+/* DERECHA: formulario de pedido especial */
+.look-right{}
+.look-right h3{font-family:var(--font-heading);font-size:1.1rem;margin-bottom:.8rem;color:var(--dark);}
+.form-field{margin-bottom:1rem;}
+.form-field label{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.35rem;}
+.form-field input,.form-field textarea,.form-field select{
+  width:100%;padding:.65rem .8rem;border:1px solid var(--border);border-radius:3px;
+  font-size:.85rem;font-family:var(--font-ui);color:var(--dark);background:var(--white);outline:none;resize:vertical;
+}
+.form-field input:focus,.form-field textarea:focus,.form-field select:focus{border-color:var(--rose);}
+.form-field textarea{min-height:90px;}
+.form-hint{font-size:.7rem;color:var(--muted);margin-top:.3rem;line-height:1.5;}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.budget-chips{display:flex;gap:.5rem;flex-wrap:wrap;}
+.bchip{padding:.45rem .9rem;border:1px solid var(--border);border-radius:2rem;font-size:.75rem;color:var(--muted);cursor:pointer;background:none;font-family:var(--font-ui);transition:all .15s;}
+.bchip:hover{border-color:var(--rose);}
+.bchip.sel{background:var(--mag);color:#fff;border-color:var(--mag);}
+.special-submit{
+  width:100%;margin-top:.6rem;background:var(--mag);color:#fff;border:none;padding:.85rem;
+  border-radius:3px;font-size:.82rem;font-weight:600;cursor:pointer;letter-spacing:.05em;font-family:var(--font-ui);
+}
+.special-submit:hover{background:var(--dark);}
+.special-note{font-size:.7rem;color:var(--muted);text-align:center;margin-top:.6rem;line-height:1.6;}
+
+@media(max-width:720px){
+  .look-layout{grid-template-columns:1fr;}
+  .form-row2{grid-template-columns:1fr;}
+}
+
+/* ════════════════════════════════
+   CART OVERLAY
+════════════════════════════════ */
+.cart-overlay{display:none;position:fixed;inset:0;z-index:500;}
+.cart-bd{position:absolute;inset:0;background:rgba(16,26,18,.45);}
+.cart-panel{position:absolute;right:0;top:0;bottom:0;width:min(390px,100vw);background:var(--white);display:flex;flex-direction:column;}
+.cp-head{padding:1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.cp-head h2{font-family:var(--font-heading);font-size:1.15rem;}
+.cp-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);}
+.cp-close:hover{color:var(--mag);}
+.cp-body{flex:1;overflow-y:auto;padding:.9rem 1.3rem;}
+.cp-empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.85rem;}
+.ci{display:flex;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.ci-img{width:54px;height:54px;background:var(--papery);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-name{font-weight:500;font-size:.85rem;color:var(--dark);}
+.ci-size{font-size:.7rem;color:var(--muted);margin-top:.1rem;}
+.ci-price{font-weight:700;color:var(--mag);font-size:.88rem;margin-top:.15rem;}
+.qrow{display:flex;align-items:center;gap:.35rem;margin-top:.3rem;}
+.qb{width:20px;height:20px;border:1px solid var(--border);background:none;border-radius:2px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.qb:hover{background:var(--mag);color:#fff;border-color:var(--mag);}
+.qv{font-size:.8rem;font-weight:600;min-width:12px;text-align:center;}
+.ci-rm{background:none;border:none;color:var(--blush);cursor:pointer;font-size:.95rem;}
+.ci-rm:hover{color:var(--mag);}
+.cp-foot{padding:1rem 1.3rem;border-top:1px solid var(--border);}
+.tot-row{display:flex;justify-content:space-between;font-weight:700;font-size:.98rem;margin-bottom:.9rem;}
+.wa-btn{display:block;width:100%;padding:.9rem;background:#25D366;color:#fff;border:none;border-radius:3px;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center;letter-spacing:.04em;font-family:var(--font-ui);transition:background .15s;}
+.wa-btn:hover{background:#1da851;}
+.cart-note{font-size:.68rem;color:var(--muted);text-align:center;margin-top:.45rem;}
+
+/* ════════════════════════════════
+   SIZE MODAL
+════════════════════════════════ */
+.sz-modal{display:none;position:fixed;inset:0;z-index:600;align-items:center;justify-content:center;}
+.sz-modal.open{display:flex;}
+.sz-bd{position:absolute;inset:0;background:rgba(16,26,18,.5);}
+.sz-box{position:relative;background:var(--white);border-radius:6px;padding:1.7rem;width:min(340px,90vw);}
+.sz-box h3{font-family:var(--font-heading);font-size:1.1rem;margin-bottom:.2rem;}
+.sz-box p{font-size:.8rem;color:var(--muted);margin-bottom:1rem;}
+.sz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:1rem;}
+.sz-opt{padding:.52rem;text-align:center;border:1px solid var(--border);border-radius:2px;cursor:pointer;font-size:.83rem;font-weight:500;transition:all .15s;color:var(--dark);background:none;font-family:var(--font-ui);}
+.sz-opt:hover{border-color:var(--rose);}
+.sz-opt.sel{background:var(--mag);color:#fff;border-color:var(--mag);}
+.sz-confirm{width:100%;padding:.75rem;background:var(--mag);color:#fff;border:none;border-radius:2px;font-size:.82rem;font-weight:600;cursor:pointer;letter-spacing:.05em;font-family:var(--font-ui);}
+.sz-confirm:hover{background:var(--dark);}
+
+/* ════════════════════════════════
+   PRODUCT DETAIL MODAL
+════════════════════════════════ */
+.pd-modal{display:none;position:fixed;inset:0;z-index:700;align-items:center;justify-content:center;padding:1rem;}
+.pd-modal.open{display:flex;}
+.pd-bd{position:absolute;inset:0;background:rgba(16,26,18,.55);}
+.pd-box{
+  position:relative;background:var(--white);border-radius:8px;
+  width:min(820px,100%);max-height:90vh;overflow-y:auto;
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.pd-box::-webkit-scrollbar{width:4px;}
+.pd-box::-webkit-scrollbar-thumb{background:var(--border);}
+.pd-gallery{position:relative;background:var(--papery);min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px 0 0 8px;}
+.pd-main-img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:opacity .3s;}
+.pd-main-emoji{font-size:7rem;z-index:1;}
+.pd-thumb-row{position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);display:flex;gap:.4rem;z-index:2;}
+.pd-thumb{width:46px;height:46px;border-radius:3px;border:2px solid rgba(255,255,255,.6);background:var(--white);overflow:hidden;cursor:pointer;transition:border-color .15s;flex-shrink:0;}
+.pd-thumb img{width:100%;height:100%;object-fit:cover;}
+.pd-thumb.active{border-color:var(--mag);}
+.pd-close{position:absolute;top:.8rem;right:.8rem;background:rgba(255,255,255,.9);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;color:var(--dark);}
+.pd-close:hover{background:var(--mag);color:#fff;}
+.pd-info{padding:2rem 1.8rem;display:flex;flex-direction:column;gap:.9rem;}
+.pd-cat{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fus);font-weight:500;}
+.pd-name{font-family:var(--font-heading);font-size:1.6rem;line-height:1.15;color:var(--dark);}
+.pd-price{font-size:1.3rem;font-weight:700;color:var(--mag);}
+.pd-price .pd-old{font-size:.9rem;color:var(--blush);text-decoration:line-through;margin-left:.4rem;font-weight:400;}
+.pd-section-label{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.4rem;}
+.color-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.color-swatch{
+  width:30px;height:30px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:all .15s;position:relative;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.color-swatch:hover{transform:scale(1.12);}
+.color-swatch.active{border-color:var(--dark);box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--dark);}
+.color-label{font-size:.8rem;color:var(--muted);margin-left:.2rem;}
+.pd-sizes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;}
+.pd-sz{padding:.48rem;text-align:center;border:1px solid var(--border);border-radius:2px;cursor:pointer;font-size:.78rem;font-weight:500;transition:all .15s;color:var(--dark);background:none;font-family:var(--font-ui);}
+.pd-sz:hover{border-color:var(--rose);}
+.pd-sz.sel{background:var(--mag);color:#fff;border-color:var(--mag);}
+.pd-desc{font-size:.82rem;color:var(--muted);line-height:1.7;}
+.pd-add-btn{background:var(--mag);color:#fff;border:none;padding:.9rem;border-radius:3px;font-size:.85rem;font-weight:600;cursor:pointer;letter-spacing:.06em;font-family:var(--font-ui);transition:background .15s;width:100%;}
+.pd-add-btn:hover{background:var(--dark);}
+.pd-look-btn{background:var(--dark);color:#fff;border:none;padding:.9rem;border-radius:3px;font-size:.85rem;font-weight:600;cursor:pointer;letter-spacing:.06em;font-family:var(--font-ui);transition:background .15s;width:100%;margin-top:.55rem;}
+.pd-look-btn:hover{background:var(--mag);}
+.pd-wa-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:.7rem;border-radius:3px;font-size:.8rem;cursor:pointer;font-family:var(--font-ui);width:100%;transition:all .15s;margin-top:.55rem;}
+.pd-wa-btn:hover{border-color:#25D366;color:#25D366;}
+@media(max-width:640px){
+  .pd-box{grid-template-columns:1fr;max-height:95vh;}
+  .pd-gallery{min-height:260px;border-radius:8px 8px 0 0;}
+  .pd-info{padding:1.3rem 1.2rem;}
+}
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+.site-footer{background:var(--dark);color:#fff;padding:3.5rem 2rem 1.5rem;margin-top:auto;}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2rem;margin-bottom:2rem;}
+.footer-col h4{font-family:var(--font-heading);font-size:.95rem;margin-bottom:.8rem;color:var(--blush);}
+.footer-col p,.footer-col a{font-size:.78rem;color:rgba(255,255,255,.6);text-decoration:none;line-height:1.9;display:block;}
+.footer-col a:hover{color:var(--rose);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.footer-bottom p{font-size:.68rem;color:rgba(255,255,255,.3);letter-spacing:.05em;}
+.socials{display:flex;gap:.8rem;}
+.socials a{font-size:.78rem;color:rgba(255,255,255,.4);text-decoration:none;}
+.socials a:hover{color:var(--rose);}
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+.toast{position:fixed;bottom:1.6rem;left:50%;transform:translateX(-50%);background:var(--mag);color:#fff;padding:.65rem 1.5rem;border-radius:2rem;font-size:.8rem;font-weight:500;z-index:700;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+/* ════════════════════════════════
+   RESPONSIVE HELPERS
+════════════════════════════════ */
+/* ---- TABLET (≤900px) ---- */
+@media(max-width:900px){
+  .features{grid-template-columns:repeat(3,1fr);}
+  .cat-cards{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ---- MOBILE (≤640px) ---- */
+@media(max-width:640px){
+  .nav-links-desktop{display:none;}
+  .hamburger{display:block;}
+  .nav-top{padding:.8rem 1rem;}
+  .logo{font-size:1.05rem;}
+  .hero{padding:4rem 1rem 3.5rem;}
+  .hero::before,.hero::after{font-size:3.2rem;}
+  .cat-bar{padding:.7rem 1rem;}
+  .srch-wrap{margin-left:0;width:100%;}
+  .srch-wrap input{width:100%;}
+  .catalog-wrap{padding:1.5rem 1rem 3rem;}
+  .look-wrap{padding:1.5rem 1rem 3rem;}
+  .about-body{padding:2.5rem 1rem;}
+  .features{grid-template-columns:repeat(2,1fr);padding:3rem 1rem;}
+  .cat-cards{grid-template-columns:repeat(2,1fr);}
+  .home-cats{padding:1rem 1rem 3rem;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+  .pd-sizes-grid{grid-template-columns:repeat(3,1fr);}
+  .sz-grid{grid-template-columns:repeat(3,1fr);}
+}
+
+/* ---- MOBILE PEQUEÑO (≤420px) ---- */
+@media(max-width:420px){
+  .features{grid-template-columns:1fr 1fr;}
+  .cat-cards{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-sub{font-size:1.05rem;}
+}
+</style>
+</head>
+<!-- Runtime fix: convierto rutas absolutas "/Img/..." a relativas "Img/..." para evitar 404 en GitHub Pages -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('img').forEach(function(img){
+    try{
+      var s = img.getAttribute('src');
+      if(s && s.indexOf('/Img/') === 0){ img.setAttribute('src', s.slice(1)); }
+    }catch(e){}
+  });
+});
+</script>
+<body>
+
+<!-- #EDITAR — Texto de la barra de anuncio (arriba de todo el sitio) -->
+<div class="ann">📦 Envíos disponibles &nbsp;·&nbsp; Pago contra entrega &nbsp;·&nbsp; Atención personalizada</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-top">
+    <!-- #EDITAR — Logo (imagen) y nombre de marca en el menú -->
+    <a class="logo" href="#" onclick="showView('inicio');return false;">
+      <img class="logo-icon" src="./Img/marca/logo.png" alt="Mi Tienda" onerror="this.style.display='none'">
+      Mi <em>Tienda</em>
+    </a>
+    <ul class="nav-links-desktop">
+      <li><a onclick="showView('inicio')" id="nav-inicio" class="active">Inicio</a></li>
+      <li><a onclick="showView('catalogo')" id="nav-catalogo">Catálogo</a></li>
+      <li><a onclick="showView('look')" id="nav-look">🎁 Pedido Personalizado</a></li>
+      <li><a onclick="showView('nosotros')" id="nav-nosotros">Nosotros</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="openCart()" aria-label="Carrito">🛒<span class="cbadge" id="cart-count">0</span></button>
+      <button class="hamburger" onclick="toggleMob()" aria-label="Menú">☰</button>
+    </div>
+  </div>
+  <div class="mob-drawer" id="mob-drawer">
+    <a onclick="showView('inicio');closeMob()">Inicio</a>
+    <a onclick="showView('catalogo');closeMob()">Catálogo</a>
+    <a onclick="showView('look');closeMob()">🎁 Pedido Personalizado</a>
+    <a onclick="showView('nosotros');closeMob()">Nosotros</a>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     VIEW: INICIO
+════════════════════════════════════════ -->
+<div class="view active" id="view-inicio">
+  <!-- #EDITAR — Texto principal del hero (lo primero que ve el cliente) -->
+  <section class="hero">
+    <p class="hero-eye">Productos · Calidad · Confianza</p>
+    <h1 class="hero-title">Calidad<br>única<br>en cada <em>producto</em>.</h1>
+    <p class="hero-sub">Los mejores productos, con la calidad y atención que merecés.</p>
+    <button class="btn btn-primary" onclick="showView('catalogo')">Ver catálogo</button>
+    <button class="btn btn-ghost" onclick="showView('look')">Pedir personalizado</button>
+  </section>
+
+  <!-- #EDITAR — Frases de la cinta animada (se repiten 2 veces para el efecto de scroll continuo) -->
+  <div class="strip">
+    <div class="strip-track">
+      <span class="strip-item">Envíos disponibles</span>
+      <span class="strip-item">Calidad garantizada</span>
+      <span class="strip-item">Pago contra entrega</span>
+      <span class="strip-item">Atención personalizada</span>
+      <span class="strip-item">WhatsApp directo</span>
+      <span class="strip-item">Envíos disponibles</span>
+      <span class="strip-item">Calidad garantizada</span>
+      <span class="strip-item">Pago contra entrega</span>
+      <span class="strip-item">Atención personalizada</span>
+      <span class="strip-item">WhatsApp directo</span>
+    </div>
+  </div>
+
+  <!-- #EDITAR — Título de la sección "Explora por categoría" -->
+  <div style="padding:4rem 2rem 0;text-align:center;">
+    <p class="sec-label">Explora por categoría</p>
+    <h2 class="sec-title">Encuentra tu producto</h2>
+  </div>
+  <!-- #EDITAR — Tarjetas de categorías en la portada (icono, nombre, descripción corta) -->
+  <div class="home-cats">
+    <div class="cat-cards">
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('destacados')">
+        <div class="cat-card-icon">⭐</div>
+        <p class="cat-card-label">Destacados</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('nuevos')">
+        <div class="cat-card-icon">🆕</div>
+        <p class="cat-card-label">Nuevos</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('ofertas')">
+        <div class="cat-card-icon">🏷️</div>
+        <p class="cat-card-label">Ofertas</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('especiales')">
+        <div class="cat-card-icon">✨</div>
+        <p class="cat-card-label">Especiales</p>
+        <p class="cat-card-sub"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- #EDITAR — Bloques de "por qué comprar con nosotros" (icono, título, descripción) -->
+  <div class="features">
+    <div class="feat"><div class="feat-icon">⭐</div><p class="feat-title">Calidad</p><p class="feat-desc">Productos seleccionados.</p></div>
+    <div class="feat"><div class="feat-icon">💬</div><p class="feat-title">WhatsApp</p><p class="feat-desc">Atención personalizada.</p></div>
+    <div class="feat"><div class="feat-icon">🚚</div><p class="feat-title">Envíos</p><p class="feat-desc">A todo el país.</p></div>
+    <div class="feat"><div class="feat-icon">↩️</div><p class="feat-title">Cambios</p><p class="feat-desc">Sin complicaciones.</p></div>
+    <div class="feat"><div class="feat-icon">🏧</div><p class="feat-title">Contra entrega</p><p class="feat-desc">Paga al recibir.</p></div>
+  </div>
+
+  <div class="ig-section">
+    <h2>Síguenos en Instagram</h2>
+    <p>Síguenos para ver nuestras novedades</p>
+    <!-- #EDITAR — Enlace y nombre de usuario de Instagram -->
+    <a href="https://www.instagram.com/mitienda" target="_blank" class="ig-handle">@mitienda</a>
+  </div>
+
+  <!-- FOOTER inside inicio view -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <!-- #EDITAR — Nombre de marca y descripción corta en el footer -->
+        <h4>🏪 Mi Tienda</h4>
+        <p id="footer-brand-desc">Productos de calidad. Honduras.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <a onclick="showView('inicio')" style="cursor:pointer;">Inicio</a>
+        <a onclick="showView('catalogo')" style="cursor:pointer;">Catálogo</a>
+        <a onclick="showView('look')" style="cursor:pointer;">Pedido Personalizado</a>
+        <a onclick="showView('nosotros')" style="cursor:pointer;">Nosotros</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <!-- #EDITAR — Número de WhatsApp en formato wa.me (código de país + número, sin espacios/guiones) -->
+        <a href="https://wa.me/5049606-0472" target="_blank">💬 WhatsApp</a>
+        <!-- #EDITAR — Enlace de Instagram -->
+        <a href="https://www.instagram.com/mitienda">📸 Instagram</a>
+        <!-- #EDITAR — Enlace de Facebook -->
+        <a href="https://www.facebook.com/" target="_blank">📘 Facebook</a>
+      </div>
+      <div class="footer-col">
+        <!-- #EDITAR — Datos generales del negocio (envíos, pago, horarios) -->
+        <h4>Info</h4>
+        <p>Envíos a todo el país</p>
+        <p>Pago contra entrega</p>
+        <p>Atención personalizada</p>
+        <p>Pedidos de lun a sáb</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <!-- #EDITAR — Nombre de marca y año en el copyright -->
+      <p>© 2025 Mi Tienda — Todos los derechos reservados</p>
+      <div class="socials">
+        <!-- #EDITAR — Enlaces de redes sociales (footer-bottom) -->
+        <a href="https://www.instagram.com/mitienda" target="_blank">Instagram</a>
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: NOSOTROS
+════════════════════════════════════════ -->
+<div class="view" id="view-nosotros">
+  <!-- #EDITAR — Título y subtítulo del encabezado "Nosotros" -->
+  <div class="about-hero">
+    <h1 id="nosotros-titulo">Nuestra Historia</h1>
+    <p id="nosotros-subtitulo">Una empresa comprometida con la calidad.</p>
+  </div>
+  <div class="about-body">
+    <div class="about-block">
+      <!-- #EDITAR — Imagen 1 de "Nosotros": coloca tu foto en Img/marca/nosotros-1.png (o cambia la ruta) -->
+      <div class="about-img-ph"><img src="./Img/marca/nosotros-1.png" alt="" onerror="this.parentElement.textContent='🖼️'"></div>
+      <!-- #EDITAR — Texto del primer bloque de la historia -->
+      <div class="about-text">
+        <p class="tag" id="nosotros-b1-tag">Nuestros orígenes</p>
+        <h2 id="nosotros-b1-h2">Comenzamos con dedicación</h2>
+        <p id="nosotros-b1-p1">Mi Tienda nació de la pasión por ofrecer lo mejor. Empezamos como un pequeño negocio familiar, atendiendo con cuidado a cada cliente que buscaba algo único.</p>
+        <p id="nosotros-b1-p2">Cada producto que entregamos pasa por un proceso cuidadoso de selección y control de calidad, para que siempre recibas lo mejor.</p>
+      </div>
+    </div>
+    <div class="about-block rev">
+      <!-- #EDITAR — Imagen 2 de "Nosotros": coloca tu foto en Img/marca/nosotros-2.png (o cambia la ruta) -->
+      <div class="about-img-ph"><img src="./Img/marca/nosotros-2.png" alt="" onerror="this.parentElement.textContent='🖼️'"></div>
+      <!-- #EDITAR — Texto del segundo bloque de la historia -->
+      <div class="about-text">
+        <p class="tag" id="nosotros-b2-tag">Lo que nos mueve</p>
+        <h2 id="nosotros-b2-h2">Calidad para todos</h2>
+        <p id="nosotros-b2-p1">Creemos que todos merecen productos de calidad, ya sea de nuestro catálogo o mediante un pedido personalizado. Por eso ofrecemos ambas opciones.</p>
+        <p id="nosotros-b2-p2">Trabajamos contigo desde el primer contacto hasta la entrega, para asegurarnos de que quedes satisfecho con tu compra.</p>
+      </div>
+    </div>
+    <!-- #EDITAR — Los 3 valores de la marca (icono, título, descripción) -->
+    <div class="values">
+      <div class="val-item">
+        <div class="val-icon">💖</div>
+        <p class="val-title">Pasión</p>
+        <p class="val-desc">Amamos lo que hacemos.</p>
+      </div>
+      <div class="val-item">
+        <div class="val-icon">🤝</div>
+        <p class="val-title">Confianza</p>
+        <p class="val-desc">Atención honesta y cercana con cada cliente.</p>
+      </div>
+      <div class="val-item">
+        <div class="val-icon">✨</div>
+        <p class="val-title">Calidad</p>
+        <p class="val-desc">Siempre lo mejor.</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:3rem;">
+      <button class="btn btn-primary" onclick="showView('catalogo')">Ver nuestra colección</button>
+      <!-- #EDITAR — Número de WhatsApp (botón "Escríbenos") -->
+      <a href="https://wa.me/5049606-0472" target="_blank" class="btn btn-ghost" style="text-decoration:none;">Escríbenos</a>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright y enlaces sociales (footer de Nosotros) -->
+      <p>© 2025 Mi Tienda</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/mitienda" target="_blank">Instagram</a>
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: CATÁLOGO
+════════════════════════════════════════ -->
+<div class="view" id="view-catalogo">
+  <!-- #EDITAR — FILTROS DEL CATÁLOGO
+       Si agregas/quitas categorías aquí, el valor de "onclick=filterPill('xxx',...)"
+       debe coincidir exactamente con el campo "cat" de cada producto en products.js
+       Lo mismo aplica para "Para:" con el campo "target" -->
+  <div class="cat-bar">
+    <span class="bar-label">Tipo:</span>
+    <button class="pill active" id="pill-todos" onclick="filterPill('todos',this)">Todos</button>
+    <button class="pill" id="pill-destacados" onclick="filterPill('destacados',this)">Destacados</button>
+    <button class="pill" id="pill-nuevos" onclick="filterPill('nuevos',this)">Nuevos</button>
+    <button class="pill" id="pill-ofertas" onclick="filterPill('ofertas',this)">Ofertas</button>
+    <button class="pill" id="pill-especiales" onclick="filterPill('especiales',this)">Especiales</button>
+    <button class="pill" id="pill-oferta" onclick="filterPill('oferta',this)">Oferta</button>
+    <!-- El filtro "Para:" (público) se oculta solo con JS si ningún producto usa el campo "target" -->
+    <span id="target-filter-group" style="display:contents;">
+      <span class="bar-divider"></span>
+      <span class="bar-label">Para:</span>
+      <button class="pill active" id="tpill-todos" onclick="filterTarget('todos',this)">Todos</button>
+      <button class="pill" id="tpill-hombre" onclick="filterTarget('hombre',this)">Hombre</button>
+      <button class="pill" id="tpill-mujer" onclick="filterTarget('mujer',this)">Mujer</button>
+      <button class="pill" id="tpill-ninos" onclick="filterTarget('ninos',this)">Niños</button>
+      <button class="pill" id="tpill-parejas" onclick="filterTarget('parejas',this)">Parejas / Grupos</button>
+    </span>
+    <div class="srch-wrap">
+      <span class="srch-icon">🔍</span>
+      <input type="text" placeholder="Buscar..." oninput="searchProds(this.value)">
+    </div>
+  </div>
+  <div class="catalog-wrap">
+    <div class="sec-head">
+      <h2>Colección</h2>
+      <span id="prod-count"></span>
+    </div>
+    <div class="grid" id="products-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="eicon">🔍</div>
+      <p style="font-family:var(--font-accent);font-size:1.1rem;">Sin resultados para ese filtro.<br>Prueba con otro, o pide uno personalizado.</p>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright y WhatsApp (footer de Catálogo) -->
+      <p>© 2025 Mi Tienda</p>
+      <div class="socials">
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: PEDIDO PERSONALIZADO
+════════════════════════════════════════ -->
+<div class="view" id="view-look">
+  <div class="look-wrap">
+    <!-- #EDITAR — Encabezado de la sección "Pedido Personalizado" -->
+    <div class="look-header">
+      <p class="tag">Pedido especial</p>
+      <h2>Pedido Personalizado 🎁</h2>
+      <p id="personalizado-desc">Sube una imagen de referencia de lo que tienes en mente y cuéntanos los detalles. Te contactaremos por WhatsApp para coordinar la cotización y avanzar con tu pedido.</p>
+    </div>
+    <div class="look-layout">
+      <!-- IZQUIERDA: imagen de referencia -->
+      <div class="look-left">
+        <h3>Imagen de referencia</h3>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" accept="image/*" onchange="handlePhoto(event)">
+          <div class="uz-icon">📸</div>
+          <p class="uz-title">Sube tu imagen de referencia</p>
+          <p class="uz-sub">JPG, PNG · Haz clic o arrastra tu imagen</p>
+        </div>
+        <img class="preview-photo" id="preview-photo" src="" alt="Referencia">
+        <button class="reset-btn" id="reset-btn" onclick="resetPhoto()">✕ Cambiar imagen</button>
+      </div>
+
+      <!-- DERECHA: formulario de pedido especial -->
+      <div class="look-right">
+        <h3>Datos de tu pedido</h3>
+        <div class="form-field">
+          <label for="sp-name">Nombre completo</label>
+          <input type="text" id="sp-name" placeholder="Ej: María López">
+        </div>
+        <div class="form-row2">
+          <div class="form-field">
+            <label for="sp-phone">Número de teléfono</label>
+            <input type="tel" id="sp-phone" placeholder="Ej: 9999-9999">
+          </div>
+          <div class="form-field">
+            <!-- #EDITAR — Opciones del menú "Tipo de pedido" -->
+            <label for="sp-category">Tipo de pedido</label>
+            <select id="sp-category">
+              <option value="Estándar">Estándar</option>
+              <option value="Personalizado">Personalizado</option>
+              <option value="Accesorio">Accesorio</option>
+              <option value="No estoy seguro/a">No estoy seguro/a</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Presupuesto estimado (para cotizar)</label>
+          <!-- #EDITAR — Rangos de presupuesto (ajusta los montos a tus precios reales) -->
+          <div class="budget-chips" id="budget-chips">
+            <button type="button" class="bchip" onclick="pickBudget(this,'Menos de L. 500')">Menos de L. 500</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'L. 500 – 1,000')">L. 500 – 1,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'L. 1,000 – 2,000')">L. 1,000 – 2,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'Más de L. 2,000')">Más de L. 2,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'No estoy seguro/a')">No estoy seguro/a</button>
+          </div>
+          <p class="form-hint">Esto nos ayuda a darte una cotización ajustada a lo que buscas. El precio final se confirma por WhatsApp.</p>
+        </div>
+        <div class="form-field">
+          <label for="sp-comments">Comentarios</label>
+          <textarea id="sp-comments" placeholder="Cuéntanos los detalles de tu pedido: características, cuándo lo necesitas, o cualquier información que nos ayude a entenderlo mejor."></textarea>
+        </div>
+        <button class="special-submit" onclick="sendSpecialOrder()">📲 Enviar pedido por WhatsApp</button>
+        <p class="special-note">Nos pondremos en contacto contigo por WhatsApp para confirmar los detalles y coordinar la entrega.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright (footer de Pedido Personalizado) -->
+      <p>© 2025 Mi Tienda</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ── PRODUCT DETAIL MODAL ── -->
+<div class="pd-modal" id="pd-modal">
+  <div class="pd-bd" onclick="closePD()"></div>
+  <div class="pd-box">
+    <!-- Galería -->
+    <div class="pd-gallery" id="pd-gallery">
+      <span class="pd-main-emoji" id="pd-main-emoji"></span>
+      <img class="pd-main-img" id="pd-main-img" src="" alt="" style="display:none;">
+      <div class="pd-thumb-row" id="pd-thumb-row"></div>
+      <button class="pd-close" onclick="closePD()">✕</button>
+    </div>
+    <!-- Info -->
+    <div class="pd-info">
+      <p class="pd-cat" id="pd-cat"></p>
+      <h2 class="pd-name" id="pd-name"></h2>
+      <p class="pd-price" id="pd-price"></p>
+
+      <!-- Colores -->
+      <div id="pd-colors-section">
+        <p class="pd-section-label">Color</p>
+        <div class="color-row" id="pd-color-row"></div>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:.3rem;" id="pd-color-name"></p>
+      </div>
+
+      <!-- Tallas (se oculta si el producto no tiene variantes reales de talla) -->
+      <div id="pd-sizes-section">
+        <p class="pd-section-label">Talla</p>
+        <div class="pd-sizes-grid" id="pd-sizes-grid"></div>
+      </div>
+
+      <!-- Descripción -->
+      <p class="pd-desc" id="pd-desc"></p>
+
+      <!-- Acciones -->
+      <button class="pd-add-btn" onclick="pdAddToCart()">Agregar al carrito</button>
+      <button class="pd-look-btn" onclick="openSpecialFromProduct(pdProd)">🎁 Pedir versión personalizada</button>
+      <button class="pd-wa-btn" onclick="pdDirectWA()">💬 Preguntar por WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CART OVERLAY ── -->
+<div class="cart-overlay" id="cart-overlay">
+  <div class="cart-bd" onclick="closeCart()"></div>
+  <div class="cart-panel">
+    <div class="cp-head"><h2>Mi carrito</h2><button class="cp-close" onclick="closeCart()">✕</button></div>
+    <div class="cp-body" id="cp-body"></div>
+    <div class="cp-foot">
+      <div class="tot-row"><span>Total</span><span id="cart-total">L. 0.00</span></div>
+      <button class="wa-btn" onclick="sendWA()">📲 Pedir por WhatsApp</button>
+      <p class="cart-note">Te llevaremos a WhatsApp con tu pedido listo</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SIZE MODAL ── -->
+<div class="sz-modal" id="sz-modal">
+  <div class="sz-bd" onclick="closeSz()"></div>
+  <div class="sz-box">
+    <h3 id="sz-title"></h3>
+    <p>Selecciona tu talla</p>
+    <div class="sz-grid" id="sz-grid"></div>
+    <button class="sz-confirm" onclick="confirmAdd()">Agregar al carrito</button>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script src="products.js"></script>
+<script>
+/* ══ CONFIG ══ */
+// #EDITAR — NÚMERO DE WHATSAPP (con código de país, sin espacios ni guiones, ej: 50499990000)
+// Este número se usa para los botones "Pedir por WhatsApp" del carrito y de Pedido Personalizado.
+const WA_NUM = '504 9606-0472';
+
+// #EDITAR — SÍMBOLO DE MONEDA que se muestra en todos los precios del sitio
+const MONEDA = 'L.';
+
+// #EDITAR — GOOGLE SHEET DE PRODUCTOS (opcional)
+// Pega aquí el link de "Publicar en la web" de tu Google Sheet en formato CSV (Archivo → Compartir → Publicar en la web → CSV).
+// Si lo dejas vacío, o si el Sheet no carga, se usan los productos de muestra de products.js.
+const SHEET_CSV_URL = '';
+
+/* ══ STATE ══ */
+let cart=[], selProd=null, selSize=null, catFilter='todos', targetFilter='todos', srchTerm='';
+
+// #EDITAR — ETIQUETAS DE CATEGORÍA (lo que se MUESTRA en las tarjetas de producto)
+// La clave (ej: "destacados") debe ser igual al campo "cat" en products.js
+// El valor (ej: "Destacados") es el texto visible para el cliente
+const categoryLabels = {
+  destacados:'Destacados',
+  nuevos:'Nuevos',
+  ofertas:'Ofertas',
+  especiales:'Especiales'
+};
+// #EDITAR — ETIQUETAS DE PÚBLICO (lo que se MUESTRA en las tarjetas de producto)
+// La clave debe ser igual al campo "target" en products.js
+const targetLabels = {
+  hombre:'Hombre',
+  mujer:'Mujer',
+  ninos:'Niños',
+  parejas:'Parejas / Grupos'
+};
+let lookPhoto=null; // imagen de referencia subida en Pedido Personalizado
+let selectedBudget=null;
+
+/* ══ NAVIGATION ══ */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links-desktop a').forEach(a=>a.classList.remove('active'));
+  const nl=document.getElementById('nav-'+name);
+  if(nl)nl.classList.add('active');
+  window.scrollTo(0,0);
+}
+function toggleMob(){document.getElementById('mob-drawer').classList.toggle('open');}
+function closeMob(){document.getElementById('mob-drawer').classList.remove('open');}
+
+/* ══ CATALOG ══ */
+function filterFromHome(cat){
+  catFilter=cat;srchTerm='';targetFilter='todos';
+  document.querySelectorAll('#view-catalogo .cat-bar .pill').forEach(p=>p.classList.remove('active'));
+  const pill=document.getElementById('pill-'+cat);
+  if(pill)pill.classList.add('active');
+  else document.getElementById('pill-todos').classList.add('active');
+  document.getElementById('tpill-todos').classList.add('active');
+  applyFilters();
+}
+function filterPill(f,btn){
+  catFilter=f;
+  document.querySelectorAll('.cat-bar .pill').forEach(p=>{
+    if(p.id.startsWith('pill-')) p.classList.remove('active');
+  });
+  btn.classList.add('active');
+  applyFilters();
+}
+function filterTarget(f,btn){
+  targetFilter=f;
+  document.querySelectorAll('.cat-bar .pill').forEach(p=>{
+    if(p.id.startsWith('tpill-')) p.classList.remove('active');
+  });
+  btn.classList.add('active');
+  applyFilters();
+}
+function searchProds(v){srchTerm=v;applyFilters();}
+function applyFilters(){
+  const list=products.filter(p=>{
+    const mc=catFilter==='todos'||p.cat===catFilter||(catFilter==='oferta'&&p.oldPrice);
+    const mt=targetFilter==='todos'||p.target===targetFilter;
+    const ms=!srchTerm||p.name.toLowerCase().includes(srchTerm.toLowerCase());
+    return mc&&mt&&ms;
+  });
+  renderProds(list);
+}
+function renderProds(list){
+  const g=document.getElementById('products-grid');
+  const em=document.getElementById('empty-state');
+  document.getElementById('prod-count').textContent=list.length+' producto'+(list.length!==1?'s':'');
+  if(!list.length){g.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  g.innerHTML=list.map(p=>{
+    // Foto: primero la del color seleccionado (si el producto tiene variantes de color),
+    // si no, la foto simple del producto (campo "photo"/"imagen") — el emoji es solo el
+    // último respaldo cuando no hay ninguna imagen real.
+    const firstPhoto = (p.colors&&p.colors[0]&&p.colors[0].photos&&p.colors[0].photos[0]) ? p.colors[0].photos[0] : (p.photo || null);
+    const swatches = p.colors ? p.colors.map(c=>`<span title="${c.name}" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c.hex};border:1.5px solid rgba(0,0,0,.15);margin-right:2px;"></span>`).join('') : '';
+    // "Tallas" solo se muestra si el producto realmente tiene variantes — si es la única
+    // opción implícita ("Único"), mostrarlo es ruido para negocios que no venden ropa/calzado.
+    const tieneTallas = p.sizes && p.sizes.length && !(p.sizes.length===1 && p.sizes[0]==='Único');
+    return `
+    <div class="card" onclick="openPD(${p.id})" style="cursor:pointer;">
+      <div class="card-img">
+        ${firstPhoto?`<img src="${firstPhoto}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`:p.emoji}
+        ${p.badge?`<span class="badge${p.oldPrice?' sale':''}">${p.badge}</span>`:''}
+      </div>
+      <div class="card-body">
+        <p class="card-cat">${categoryLabels[p.cat]||p.cat}${p.target?' · '+(targetLabels[p.target]||p.target):''}</p>
+        <p class="card-name">${p.name}</p>
+        ${swatches?`<div style="margin:.3rem 0 .4rem;">${swatches}<span style="font-size:.68rem;color:var(--muted);vertical-align:middle;margin-left:2px;">${p.colors.length} color${p.colors.length>1?'es':''}</span></div>`:''}
+        ${tieneTallas?`<p class="card-sizes">Tallas: ${p.sizes.join(' · ')}</p>`:''}
+        <div class="card-foot">
+          <span class="card-price">
+            ${MONEDA} ${p.price.toLocaleString('es-HN')}
+            ${p.oldPrice?`<span class="old">${MONEDA} ${p.oldPrice.toLocaleString('es-HN')}</span>`:''}
+          </span>
+          <div class="card-actions">
+            <button class="add-btn" onclick="event.stopPropagation();openPD(${p.id})">Ver</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ SIZE MODAL ══ */
+function openSz(id){
+  selProd=products.find(p=>p.id===id);selSize=null;
+  document.getElementById('sz-title').textContent=selProd.name;
+  document.getElementById('sz-grid').innerHTML=selProd.sizes.map(s=>
+    `<button class="sz-opt" onclick="pickSz(this,'${s}')">${s}</button>`
+  ).join('');
+  document.getElementById('sz-modal').classList.add('open');
+}
+function closeSz(){document.getElementById('sz-modal').classList.remove('open');selProd=null;selSize=null;}
+function pickSz(el,s){
+  document.querySelectorAll('.sz-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');selSize=s;
+}
+function confirmAdd(){
+  if(!selSize){showToast('Elige una talla primero');return;}
+  addToCart(selProd,selSize);
+  closeSz();
+}
+function addToCart(prod,size){
+  const ex=cart.find(i=>i.id===prod.id&&i.size===size);
+  if(ex)ex.qty++;
+  else cart.push({...prod,size,qty:1});
+  updateCart();
+  showToast('✓ '+prod.name+' (talla '+size+') agregado');
+}
+
+/* ══ CART ══ */
+function updateCart(){
+  const tot=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const cnt=cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cart-count').textContent=cnt;
+  document.getElementById('cart-total').textContent=MONEDA+' '+tot.toLocaleString('es-HN',{minimumFractionDigits:2});
+}
+function renderCart(){
+  const b=document.getElementById('cp-body');
+  if(!cart.length){b.innerHTML='<div class="cp-empty">🛒<br><br>Tu carrito está vacío</div>';return;}
+  b.innerHTML=cart.map(i=>`
+    <div class="ci">
+      <div class="ci-img">${i.emoji||'📦'}</div>
+      <div class="ci-info">
+        <p class="ci-name">${i.name}</p>
+        <p class="ci-size">${i.color?'Color: '+i.color+' · ':''}Talla ${i.size}</p>
+        <p class="ci-price">${MONEDA} ${(i.price*i.qty).toLocaleString('es-HN')}</p>
+        <div class="qrow">
+          <button class="qb" onclick="chQty(${i.id},'${i.size}',-1)">−</button>
+          <span class="qv">${i.qty}</span>
+          <button class="qb" onclick="chQty(${i.id},'${i.size}',1)">+</button>
+        </div>
+      </div>
+      <button class="ci-rm" onclick="rmItem(${i.id},'${i.size}')">✕</button>
+    </div>
+  `).join('');
+}
+function rmItem(id,sz){cart=cart.filter(i=>!(i.id===id&&i.size===sz));updateCart();renderCart();}
+function chQty(id,sz,d){
+  const i=cart.find(i=>i.id===id&&i.size===sz);if(!i)return;
+  i.qty+=d;if(i.qty<=0)rmItem(id,sz);else{updateCart();renderCart();}
+}
+function openCart(){renderCart();document.getElementById('cart-overlay').style.display='block';}
+function closeCart(){document.getElementById('cart-overlay').style.display='none';}
+function sendWA(){
+  if(!cart.length){showToast('Tu carrito está vacío');return;}
+  const tot=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  // #EDITAR — Texto del mensaje de WhatsApp que se genera al enviar el carrito
+  let msg='¡Hola! 🛍️ Quiero hacer un pedido de *Mi Tienda*:\n\n';
+  cart.forEach(i=>{msg+=`📦 ${i.name}${i.color?' ('+i.color+')':''} — Talla ${i.size} x${i.qty} = ${MONEDA} ${(i.price*i.qty).toLocaleString('es-HN')}\n`;});
+  msg+=`\n*Total: ${MONEDA} ${tot.toLocaleString('es-HN',{minimumFractionDigits:2})}*\n\n¿Pueden confirmar disponibilidad? Gracias 🙏`;
+  window.open('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+/* ══ PEDIDO PERSONALIZADO ══ */
+function handlePhoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const src=ev.target.result;
+    document.getElementById('preview-photo').src=src;
+    document.getElementById('preview-photo').classList.add('show');
+    document.getElementById('upload-zone').style.display='none';
+    document.getElementById('reset-btn').classList.add('show');
+    lookPhoto=src;
+  };
+  reader.readAsDataURL(file);
+}
+function resetPhoto(){
+  lookPhoto=null;
+  document.getElementById('preview-photo').classList.remove('show');
+  document.getElementById('preview-photo').src='';
+  document.getElementById('upload-zone').style.display='block';
+  document.getElementById('reset-btn').classList.remove('show');
+}
+function pickBudget(el,label){
+  document.querySelectorAll('.bchip').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedBudget=label;
+}
+function openSpecialFromProduct(prod){
+  closePD();
+  showView('look');
+  if(prod){
+    // La categoría real del producto (categoryLabels) rara vez coincide literal
+    // con las opciones del select (personalizado_tipos, redactadas por la IA),
+    // así que se busca la mejor coincidencia y si no hay ninguna, se cae a la
+    // última opción (siempre "No estoy seguro/a") en vez de asumir un rubro fijo.
+    const sel=document.getElementById('sp-category');
+    const label=(categoryLabels[prod.cat]||prod.cat||'').toLowerCase();
+    const opts=Array.from(sel.options).map(o=>o.value);
+    const match=opts.find(o=>o.toLowerCase()===label)
+      || opts.find(o=>label && (o.toLowerCase().includes(label)||label.includes(o.toLowerCase())));
+    sel.value = match || opts[opts.length-1] || '';
+    const c=document.getElementById('sp-comments');
+    if(!c.value) c.value='Me interesa una versión personalizada de "'+prod.name+'".';
+  }
+}
+function sendSpecialOrder(){
+  const name=document.getElementById('sp-name').value.trim();
+  const phone=document.getElementById('sp-phone').value.trim();
+  const category=document.getElementById('sp-category').value;
+  const comments=document.getElementById('sp-comments').value.trim();
+
+  if(!name||!phone){
+    showToast('Completa tu nombre y teléfono primero');
+    return;
+  }
+  if(!lookPhoto){
+    showToast('Sube una imagen de referencia primero');
+    return;
+  }
+
+  // #EDITAR — Texto del mensaje de WhatsApp del pedido especial (Pedido Personalizado)
+  let msg='¡Hola! 🎁 Quiero hacer un *pedido especial* en *Mi Tienda*:\n\n';
+  msg+=`👤 Nombre: ${name}\n`;
+  msg+=`📞 Teléfono: ${phone}\n`;
+  msg+=`🏷️ Tipo: ${category}\n`;
+  if(selectedBudget) msg+=`💰 Presupuesto estimado: ${selectedBudget}\n`;
+  if(comments) msg+=`📝 Comentarios: ${comments}\n`;
+  msg+='\n📸 Adjunto una imagen de referencia (la enviaré en este chat).\n';
+  msg+='\n¿Podrían darme una cotización? Gracias 🙏';
+
+  window.open('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg),'_blank');
+  showToast('✓ Te llevamos a WhatsApp — no olvides adjuntar la imagen ahí');
+}
+
+/* ══ PRODUCT DETAIL MODAL ══ */
+let pdProd=null, pdColor=null, pdSize=null;
+
+function openPD(id){
+  pdProd=products.find(p=>p.id===id);
+  pdColor=pdProd.colors&&pdProd.colors.length ? pdProd.colors[0] : null;
+  pdSize=null;
+  document.getElementById('pd-cat').textContent=(categoryLabels[pdProd.cat]||pdProd.cat)+(pdProd.target?' · '+(targetLabels[pdProd.target]||pdProd.target):'');
+  document.getElementById('pd-name').textContent=pdProd.name;
+  document.getElementById('pd-desc').textContent=pdProd.desc||'';
+  let priceHTML=MONEDA+' '+pdProd.price.toLocaleString('es-HN');
+  if(pdProd.oldPrice) priceHTML+=' <span class="pd-old">'+MONEDA+' '+pdProd.oldPrice.toLocaleString('es-HN')+'</span>';
+  document.getElementById('pd-price').innerHTML=priceHTML;
+
+  // Talla: si el producto no tiene variantes reales (solo la opción implícita "Único"),
+  // se oculta el paso y se preselecciona sola — no tiene sentido pedir talla para
+  // productos que no son ropa/calzado (ej. equipo de DJ, tecnología).
+  const tieneTallas = pdProd.sizes && pdProd.sizes.length && !(pdProd.sizes.length===1 && pdProd.sizes[0]==='Único');
+  const sizesSection = document.getElementById('pd-sizes-section');
+  if(tieneTallas){
+    sizesSection.style.display='block';
+    document.getElementById('pd-sizes-grid').innerHTML=pdProd.sizes.map(s=>
+      `<button class="pd-sz" onclick="pdPickSize(this,'${s}')">${s}</button>`
+    ).join('');
+  } else {
+    sizesSection.style.display='none';
+    pdSize = (pdProd.sizes && pdProd.sizes[0]) || 'Único';
+  }
+
+  const colorSection=document.getElementById('pd-colors-section');
+  if(pdProd.colors&&pdProd.colors.length){
+    colorSection.style.display='block';
+    renderPDColors();
+    pdSetColor(pdProd.colors[0],0);
+  } else {
+    colorSection.style.display='none';
+    // Foto simple del producto (campo "photo"/"imagen"), y el emoji solo si no hay ninguna imagen real.
+    if(pdProd.photo){
+      document.getElementById('pd-main-emoji').style.display='none';
+      document.getElementById('pd-main-img').style.display='block';
+      document.getElementById('pd-main-img').src=pdProd.photo;
+    } else {
+      document.getElementById('pd-main-emoji').style.display='block';
+      document.getElementById('pd-main-emoji').textContent=pdProd.emoji||'📦';
+      document.getElementById('pd-main-img').style.display='none';
+    }
+    document.getElementById('pd-thumb-row').innerHTML='';
+  }
+  document.getElementById('pd-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closePD(){
+  document.getElementById('pd-modal').classList.remove('open');
+  document.body.style.overflow='';
+  pdProd=null;pdColor=null;pdSize=null;
+}
+
+function renderPDColors(){
+  if(!pdProd||!pdProd.colors)return;
+  document.getElementById('pd-color-row').innerHTML=pdProd.colors.map((c,i)=>
+    `<span class="color-swatch${i===0?' active':''}" style="background:${c.hex};" title="${c.name}" onclick="pdSetColor(pdProd.colors[${i}],${i})"></span>`
+  ).join('');
+}
+
+function pdSetColor(color,idx){
+  pdColor=color;
+  document.querySelectorAll('.color-swatch').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.getElementById('pd-color-name').textContent=color.name;
+  const hasPhotos=color.photos&&color.photos.length;
+  const mainImg=document.getElementById('pd-main-img');
+  const mainEmoji=document.getElementById('pd-main-emoji');
+  if(hasPhotos){
+    mainImg.src=color.photos[0];
+    mainImg.style.display='block';
+    mainEmoji.style.display='none';
+    document.getElementById('pd-thumb-row').innerHTML=color.photos.map((ph,i)=>
+      `<div class="pd-thumb${i===0?' active':''}" onclick="pdSetMainPhoto('${ph}',this)"><img src="${ph}" alt="" onerror="this.parentElement.style.display='none'"></div>`
+    ).join('');
+  } else {
+    mainImg.style.display='none';
+    mainEmoji.style.display='block';
+    mainEmoji.textContent=pdProd.emoji||'📦';
+    document.getElementById('pd-thumb-row').innerHTML='';
+  }
+}
+
+function pdSetMainPhoto(src,thumbEl){
+  document.getElementById('pd-main-img').src=src;
+  document.querySelectorAll('.pd-thumb').forEach(t=>t.classList.remove('active'));
+  thumbEl.classList.add('active');
+}
+
+function pdPickSize(el,s){
+  document.querySelectorAll('.pd-sz').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');pdSize=s;
+}
+
+function pdAddToCart(){
+  if(!pdSize){showToast('Elige una talla primero');return;}
+  if(!pdColor&&pdProd.colors&&pdProd.colors.length){showToast('Elige un color primero');return;}
+  const colorLabel=pdColor?pdColor.name:null;
+  const ex=cart.find(i=>i.id===pdProd.id&&i.size===pdSize&&i.color===colorLabel);
+  if(ex)ex.qty++;
+  else cart.push({...pdProd,size:pdSize,color:colorLabel,qty:1});
+  updateCart();
+  showToast('✓ '+pdProd.name+(colorLabel?' — '+colorLabel:'')+(pdSize&&pdSize!=='Único'?' talla '+pdSize:'')+' agregado');
+  closePD();
+}
+
+function pdDirectWA(){
+  const colorLabel=pdColor?pdColor.name:'';
+  // #EDITAR — Texto del mensaje de WhatsApp al preguntar por un producto desde su ficha
+  let msg='¡Hola! 🛍️ Me interesa este producto de *Mi Tienda*:\n\n';
+  msg+=`📦 *${pdProd.name}*\n`;
+  if(colorLabel)msg+=`Color: ${colorLabel}\n`;
+  msg+=`Precio: ${MONEDA} ${pdProd.price.toLocaleString('es-HN')}\n\n¿Está disponible? ¿Cuáles tallas tienen? 🙏`;
+  window.open('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+/* ══ TOAST ══ */
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ══ CATÁLOGO DESDE GOOGLE SHEETS (opcional) ══ */
+// Parser CSV básico (RFC4180): soporta comas y saltos de línea dentro de campos entre comillas.
+function parseCSV(text){
+  const rows=[];let row=[];let field='';let inQuotes=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQuotes){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else{inQuotes=false;} }
+      else field+=c;
+    } else {
+      if(c==='"') inQuotes=true;
+      else if(c===','){row.push(field);field='';}
+      else if(c==='\r'){ /* ignorar */ }
+      else if(c==='\n'){row.push(field);rows.push(row);row=[];field='';}
+      else field+=c;
+    }
+  }
+  if(field.length||row.length){row.push(field);rows.push(row);}
+  return rows.filter(r=>r.some(v=>v.trim()!==''));
+}
+
+// Convierte filas de CSV (con encabezados) al mismo formato que usa products.js
+function csvRowsToProducts(rows){
+  if(!rows.length) return [];
+  const headers=rows[0].map(h=>h.trim().toLowerCase());
+  const idx=name=>headers.indexOf(name);
+  const out=[];
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r];
+    const get=name=>{ const i=idx(name); return i===-1?'':(row[i]||'').trim(); };
+    const nombre=get('nombre'), precio=parseFloat(get('precio'));
+    if(!nombre||isNaN(precio)){ console.warn('Fila de Sheet ignorada (falta nombre o precio):',row); continue; }
+    const oldPriceRaw=get('precio_anterior');
+    const sizesRaw=get('tallas');
+    const coloresRaw=get('colores');
+    const producto={
+      id: get('id') ? Number(get('id'))||r : r,
+      name: nombre,
+      cat: get('categoria'),
+      target: get('publico') || undefined,
+      emoji: get('emoji') || '✨',
+      badge: get('etiqueta') || '',
+      price: precio,
+      sizes: sizesRaw ? sizesRaw.split(',').map(s=>s.trim()).filter(Boolean) : ['Único'],
+      desc: get('descripcion'),
+    };
+    // Foto simple (sin variantes de color) — columna "imagen" del Sheet.
+    // Para productos con variantes reales de color, usa la columna "colores" en su lugar.
+    const imagenRaw=get('imagen');
+    if(imagenRaw) producto.photo=imagenRaw;
+    if(oldPriceRaw && !isNaN(parseFloat(oldPriceRaw))) producto.oldPrice=parseFloat(oldPriceRaw);
+    if(coloresRaw){
+      producto.colors=coloresRaw.split(';').map(c=>c.trim()).filter(Boolean).map(chunk=>{
+        // split(':') limitado a nombre/hex — el resto se reúne para no romper las URLs (que traen "://")
+        const parts=chunk.split(':');
+        const name=(parts[0]||'').trim();
+        const hex=(parts[1]||'#cccccc').trim();
+        const photosRaw=parts.slice(2).join(':');
+        return {
+          name,
+          hex,
+          photos: photosRaw ? photosRaw.split('|').map(p=>p.trim()).filter(Boolean) : [],
+        };
+      });
+    }
+    out.push(producto);
+  }
+  return out;
+}
+
+// Intenta cargar el catálogo desde el Sheet publicado; si falla, usa products.js
+async function initProducts(){
+  if(SHEET_CSV_URL && SHEET_CSV_URL.trim()){
+    try{
+      const res=await fetch(SHEET_CSV_URL, {cache:'no-store'});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const text=await res.text();
+      const parsed=csvRowsToProducts(parseCSV(text));
+      if(parsed.length) products=parsed;
+      else console.warn('El Google Sheet no tiene productos válidos, usando products.js');
+    }catch(e){
+      console.warn('No se pudo cargar el Google Sheet, usando products.js:', e);
+    }
+  }
+  updateCart(); // refresca el total del carrito con el MONEDA correcto desde el primer render (el HTML estático trae un placeholder)
+  updateTargetFilterVisibility();
+  renderProds(products);
+}
+
+// El filtro "Para:" (Hombre/Mujer/Niños/Parejas) solo tiene sentido si al menos
+// un producto define "target" — en negocios sin segmentación de público (ej. DJ,
+// tecnología, servicios) se oculta para no mostrar un filtro vacío/irrelevante.
+function updateTargetFilterVisibility(){
+  const grupo=document.getElementById('target-filter-group');
+  if(!grupo) return;
+  const usaTarget=products.some(p=>p.target);
+  grupo.style.display = usaTarget ? 'contents' : 'none';
+}
+
+/* ══ INIT ══ */
+initProducts();
+</script>
+</body>
+</html>

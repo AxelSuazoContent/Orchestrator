@@ -1,0 +1,4 @@
+workbase/node_modules/
+workbase/.env
+workbase/output/
+workbase/.rate_log.json

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Tienda — Tienda Online</title> <!-- #EDITAR — Título que aparece en la pestaña del navegador -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* #EDITAR — COLORES DE MARCA
+   Cambia estos valores hex para ajustar la paleta a tu marca.
+   --mag = color principal (botones, precios, acentos fuertes)
+   --fus = color secundario (etiquetas, textos destacados)
+   --rose = color de acento dorado (ofertas, detalles)
+   --papery / --cream = fondos suaves
+   --dark = color oscuro (footer, textos fuertes)
+*/
+:root{
+  --mag:#e05a00;--fus:#ff7c2a;--rose:#ffd700;--blush:#ffd5b0;
+  --papery:#fff4ea;--cream:#fffaf5;--white:#fff;
+  --dark:#1a0e00;--muted:#9a7060;--border:#ffd0a0;
+  --font-heading:'Playfair Display',serif;--font-accent:'Cormorant Garamond',serif;--font-ui:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-ui);background:var(--cream);color:var(--dark);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+
+/* ════════════════════════════════
+   ANNOUNCEMENT BAR
+════════════════════════════════ */
+.ann{background:var(--mag);color:#fff;text-align:center;padding:.5rem 1rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;flex-shrink:0;}
+
+/* ════════════════════════════════
+   NAV — chunky, redondeado, juguetón
+════════════════════════════════ */
+nav{background:var(--white);border-bottom:3px solid var(--dark);position:sticky;top:0;z-index:300;flex-shrink:0;}
+.nav-top{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.5rem;}
+.logo{font-family:var(--font-heading);font-weight:700;font-size:1.5rem;color:var(--dark);text-decoration:none;display:flex;align-items:center;gap:.6rem;}
+.logo-icon{height:34px;width:34px;display:block;}
+.logo em{color:var(--mag);font-style:italic;}
+.nav-right{display:flex;align-items:center;gap:1rem;}
+.nav-links-desktop{display:flex;gap:.4rem;list-style:none;}
+.nav-links-desktop a{padding:.5rem 1.1rem;font-size:.76rem;letter-spacing:.02em;text-transform:none;text-decoration:none;color:var(--dark);font-weight:700;border-radius:2rem;border:2px solid transparent;transition:all .2s;cursor:pointer;}
+.nav-links-desktop a:hover,.nav-links-desktop a.active{color:var(--white);background:var(--mag);border-color:var(--dark);}
+.icon-btn{background:var(--papery);border:2px solid var(--dark);border-radius:50%;cursor:pointer;font-size:1.1rem;color:var(--dark);position:relative;padding:.4rem .55rem;}
+.cbadge{position:absolute;top:-8px;right:-8px;background:var(--rose);color:var(--dark);border:2px solid var(--dark);border-radius:50%;width:20px;height:20px;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.hamburger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--dark);}
+
+/* mobile nav drawer */
+.mob-drawer{display:none;flex-direction:column;border-top:2px solid var(--dark);background:var(--white);}
+.mob-drawer.open{display:flex;}
+.mob-drawer a{padding:.9rem 2rem;font-size:.85rem;font-weight:700;color:var(--dark);text-decoration:none;border-bottom:1px solid var(--border);cursor:pointer;}
+.mob-drawer a:hover{color:var(--mag);}
+
+/* ════════════════════════════════
+   VIEW ROUTER
+════════════════════════════════ */
+.view{display:none;flex:1;}
+.view.active{display:flex;flex:1;flex-direction:column;}
+
+/* ════════════════════════════════
+   VIEW: INICIO — bloque de color audaz
+════════════════════════════════ */
+.hero{
+  background:var(--mag);color:#fff;
+  padding:5.5rem 2rem 4.5rem;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{content:'✨';position:absolute;top:1.5rem;left:2rem;font-size:4rem;opacity:.25;filter:blur(.5px);}
+.hero::after{content:'🌟';position:absolute;bottom:1.5rem;right:2rem;font-size:4.6rem;opacity:.22;filter:blur(.5px);}
+.hero-eye{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-bottom:1rem;font-weight:700;background:rgba(0,0,0,.15);display:inline-block;padding:.35rem 1rem;border-radius:2rem;}
+.hero-title{font-family:var(--font-heading);font-weight:700;font-size:clamp(2.6rem,6.5vw,4.8rem);line-height:1.05;margin-bottom:1.1rem;}
+.hero-title em{color:var(--rose);font-style:italic;}
+.hero-sub{font-family:var(--font-ui);font-weight:500;font-size:1.15rem;color:rgba(255,255,255,.9);max-width:430px;margin:0 auto 2.2rem;line-height:1.6;}
+.btn{display:inline-block;padding:.9rem 2.2rem;border-radius:2rem;font-size:.85rem;font-weight:700;letter-spacing:.01em;text-transform:none;cursor:pointer;text-decoration:none;transition:all .2s;border:2px solid var(--dark);font-family:var(--font-ui);}
+.btn-primary{background:var(--rose);color:var(--dark);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--dark);}
+.btn-ghost{background:#fff;color:var(--dark);border:2px solid var(--dark);margin-left:.8rem;}
+.btn-ghost:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--dark);}
+
+/* promo strip */
+.strip{display:flex;overflow:hidden;background:var(--dark);border-top:3px solid var(--dark);border-bottom:3px solid var(--dark);padding:.7rem 0;}
+.strip-track{display:flex;gap:3rem;animation:scroll 20s linear infinite;white-space:nowrap;}
+@keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.strip-item{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--rose);font-weight:700;display:flex;align-items:center;gap:.5rem;}
+.strip-item::before{content:'★';font-size:.7rem;}
+
+/* features — íconos en círculos de color */
+.features{padding:3.5rem 2rem;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2rem;max-width:1200px;margin:0 auto;}
+.feat{text-align:center;padding:1rem;}
+.feat-icon{font-size:1.8rem;margin-bottom:.7rem;width:64px;height:64px;background:var(--papery);border:2px solid var(--dark);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:auto;margin-right:auto;}
+.feat-title{font-family:var(--font-heading);font-weight:700;font-size:1.05rem;margin-bottom:.4rem;}
+.feat-desc{font-size:.82rem;color:var(--muted);line-height:1.6;}
+
+/* bestsellers on landing — tarjetas tipo sticker */
+.home-cats{padding:1rem 2rem 4rem;max-width:1000px;margin:0 auto;width:100%;}
+.sec-label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fus);font-weight:700;margin-bottom:.5rem;}
+.sec-title{font-family:var(--font-heading);font-weight:700;font-size:1.9rem;margin-bottom:2rem;}
+.cat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3rem;}
+.cat-card{background:var(--papery);border:3px solid var(--dark);border-radius:1.4rem;padding:2rem 1rem;text-align:center;cursor:pointer;transition:all .2s;box-shadow:5px 5px 0 var(--dark);}
+.cat-card:nth-child(odd){transform:rotate(-1.5deg);}
+.cat-card:nth-child(even){transform:rotate(1.3deg);}
+.cat-card:hover{background:var(--mag);color:#fff;transform:rotate(0) translateY(-4px);box-shadow:7px 7px 0 var(--dark);}
+.cat-card:hover .cat-card-label{color:#fff;}
+.cat-card:hover .cat-card-sub{color:rgba(255,255,255,.7);}
+.cat-card-icon{font-size:2.6rem;margin-bottom:.6rem;line-height:1;}
+.cat-card-label{font-family:var(--font-heading);font-weight:700;font-size:1.15rem;color:var(--dark);margin-bottom:.2rem;}
+.cat-card-sub{font-size:.72rem;color:var(--muted);letter-spacing:.05em;}
+
+/* instagram strip */
+.ig-section{background:var(--dark);color:#fff;padding:3rem 2rem;text-align:center;}
+.ig-section h2{font-family:var(--font-heading);font-weight:700;font-size:1.6rem;margin-bottom:.4rem;}
+.ig-section p{color:var(--blush);font-size:.85rem;margin-bottom:1.5rem;}
+.ig-handle{font-size:1.05rem;font-weight:700;color:var(--rose);letter-spacing:.02em;}
+
+/* ════════════════════════════════
+   VIEW: NOSOTROS — bloques de color
+════════════════════════════════ */
+.about-hero{background:var(--mag);color:#fff;padding:4.5rem 2rem;text-align:center;}
+.about-hero h1{font-family:var(--font-heading);font-weight:700;font-size:clamp(2rem,5vw,3.4rem);margin-bottom:.8rem;}
+.about-hero p{color:#fff;font-size:1.05rem;max-width:500px;margin:0 auto;font-weight:500;}
+.about-body{max-width:800px;margin:0 auto;padding:3.5rem 2rem;}
+.about-block{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;margin-bottom:3.5rem;}
+.about-block.rev{direction:rtl;}
+.about-block.rev > *{direction:ltr;}
+.about-img-ph{height:320px;background:var(--papery);border:3px solid var(--dark);border-radius:1.6rem;display:flex;align-items:center;justify-content:center;font-size:5rem;overflow:hidden;box-shadow:6px 6px 0 var(--dark);}
+.about-img-ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.about-text .tag{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:#fff;font-weight:700;margin-bottom:.7rem;background:var(--fus);display:inline-block;padding:.3rem .9rem;border-radius:2rem;}
+.about-text h2{font-family:var(--font-heading);font-weight:700;font-size:1.6rem;margin-bottom:.8rem;line-height:1.2;}
+.about-text p{font-size:.9rem;color:var(--muted);line-height:1.8;margin-bottom:.8rem;}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.2rem;background:var(--papery);padding:2.5rem;border-radius:1.6rem;border:3px solid var(--dark);}
+.val-item{text-align:center;}
+.val-icon{font-size:2rem;margin-bottom:.4rem;}
+.val-title{font-family:var(--font-heading);font-weight:700;font-size:.9rem;color:var(--mag);margin-bottom:.2rem;}
+.val-desc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+@media(max-width:640px){.about-block{grid-template-columns:1fr;gap:1.5rem;}.about-block.rev{direction:ltr;}}
+
+/* ════════════════════════════════
+   VIEW: CATÁLOGO
+════════════════════════════════ */
+.cat-bar{background:var(--white);border-bottom:3px solid var(--dark);padding:.9rem 2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.bar-label{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:.3rem;}
+.pill{padding:.4rem 1rem;border-radius:2rem;border:2px solid var(--dark);background:none;font-size:.78rem;font-weight:700;color:var(--dark);cursor:pointer;transition:all .15s;font-family:var(--font-ui);}
+.pill:hover,.pill.active{background:var(--mag);color:#fff;border-color:var(--dark);}
+.bar-divider{width:2px;height:18px;background:var(--border);margin:0 .3rem;}
+.srch-wrap{margin-left:auto;position:relative;}
+.srch-wrap input{padding:.4rem 1rem .4rem 2rem;border:2px solid var(--dark);border-radius:2rem;font-size:.8rem;width:190px;background:var(--cream);outline:none;font-family:var(--font-ui);color:var(--dark);}
+.srch-wrap input:focus{border-color:var(--mag);}
+.srch-icon{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--muted);pointer-events:none;}
+.catalog-wrap{padding:2.2rem 2rem 4rem;}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.6rem;}
+.sec-head h2{font-family:var(--font-heading);font-weight:700;font-size:1.5rem;}
+.sec-head span{font-size:.78rem;color:var(--muted);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;}
+.card{background:var(--white);border:3px solid var(--dark);border-radius:1.2rem;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-4px);box-shadow:6px 6px 0 var(--dark);}
+.card-img{height:200px;background:var(--papery);display:flex;align-items:center;justify-content:center;font-size:4.2rem;position:relative;overflow:hidden;}
+.card-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.badge{position:absolute;top:9px;left:9px;background:var(--mag);color:#fff;font-size:.62rem;font-weight:700;padding:.25rem .6rem;letter-spacing:.02em;text-transform:uppercase;border-radius:2rem;}
+.badge.sale{background:var(--rose);color:var(--dark);}
+.card-body{padding:.9rem 1rem 1.1rem;}
+.card-cat{font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--fus);margin-bottom:.2rem;font-weight:700;}
+.card-name{font-family:var(--font-heading);font-weight:700;font-size:1.08rem;margin-bottom:.12rem;color:var(--dark);}
+.card-sizes{font-size:.71rem;color:var(--muted);margin-bottom:.65rem;}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;}
+.card-actions{display:flex;gap:.5rem;}
+.card-price{font-size:1rem;font-weight:700;color:var(--mag);}
+.card-price .old{font-size:.74rem;color:var(--blush);text-decoration:line-through;margin-left:.3rem;font-weight:400;}
+.add-btn{background:var(--dark);color:#fff;border:none;padding:.5rem 1rem;border-radius:2rem;font-size:.74rem;font-weight:700;cursor:pointer;transition:background .15s;font-family:var(--font-ui);}
+.add-btn:hover{background:var(--mag);}
+.look-btn{background:transparent;color:var(--dark);border:2px solid var(--dark);padding:.5rem 1rem;border-radius:2rem;font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:var(--font-ui);}
+.look-btn:hover{background:var(--papery);}
+.empty-state{text-align:center;padding:5rem 2rem;color:var(--muted);}
+.empty-state .eicon{font-size:3rem;margin-bottom:1rem;}
+
+/* ════════════════════════════════
+   VIEW: PEDIDO PERSONALIZADO
+════════════════════════════════ */
+.look-wrap{padding:2.5rem 2rem 4rem;max-width:1100px;margin:0 auto;flex:1;}
+.look-header{text-align:center;margin-bottom:2.5rem;}
+.look-header .tag{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:#fff;font-weight:700;margin-bottom:.6rem;background:var(--mag);display:inline-block;padding:.3rem .9rem;border-radius:2rem;}
+.look-header h2{font-family:var(--font-heading);font-weight:700;font-size:2rem;margin-bottom:.5rem;}
+.look-header p{color:var(--muted);font-size:.88rem;max-width:480px;margin:0 auto;}
+.look-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;}
+
+/* IZQUIERDA: imagen de referencia */
+.look-left{}
+.upload-zone{
+  border:3px dashed var(--dark);border-radius:1.4rem;
+  padding:2.5rem 1.5rem;text-align:center;cursor:pointer;
+  background:var(--papery);transition:border-color .2s;margin-bottom:1rem;
+  position:relative;
+}
+.upload-zone:hover{border-color:var(--mag);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-icon{font-size:2.5rem;margin-bottom:.6rem;}
+.uz-title{font-family:var(--font-heading);font-weight:700;font-size:1.1rem;color:var(--dark);margin-bottom:.3rem;}
+.uz-sub{font-size:.78rem;color:var(--muted);}
+.preview-photo{display:none;width:100%;border-radius:1.4rem;border:3px solid var(--dark);max-height:380px;object-fit:contain;background:var(--white);}
+.preview-photo.show{display:block;}
+.reset-btn{display:none;margin-top:.6rem;background:none;border:2px solid var(--dark);color:var(--dark);border-radius:2rem;padding:.35rem .9rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);}
+.reset-btn:hover{border-color:var(--mag);color:var(--mag);}
+.reset-btn.show{display:block;}
+
+/* DERECHA: formulario de pedido especial */
+.look-right{}
+.look-right h3{font-family:var(--font-heading);font-weight:700;font-size:1.1rem;margin-bottom:.8rem;color:var(--dark);}
+.form-field{margin-bottom:1rem;}
+.form-field label{display:block;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:.35rem;}
+.form-field input,.form-field textarea,.form-field select{
+  width:100%;padding:.65rem .8rem;border:2px solid var(--dark);border-radius:1rem;
+  font-size:.85rem;font-family:var(--font-ui);color:var(--dark);background:var(--white);outline:none;resize:vertical;
+}
+.form-field input:focus,.form-field textarea:focus,.form-field select:focus{border-color:var(--mag);}
+.form-field textarea{min-height:90px;}
+.form-hint{font-size:.7rem;color:var(--muted);margin-top:.3rem;line-height:1.5;}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.budget-chips{display:flex;gap:.5rem;flex-wrap:wrap;}
+.bchip{padding:.45rem .9rem;border:2px solid var(--dark);border-radius:2rem;font-size:.75rem;font-weight:700;color:var(--dark);cursor:pointer;background:none;font-family:var(--font-ui);transition:all .15s;}
+.bchip:hover{border-color:var(--mag);}
+.bchip.sel{background:var(--mag);color:#fff;border-color:var(--dark);}
+.special-submit{
+  width:100%;margin-top:.6rem;background:var(--mag);color:#fff;border:2px solid var(--dark);padding:.85rem;
+  border-radius:2rem;font-size:.85rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);
+}
+.special-submit:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--dark);}
+.special-note{font-size:.7rem;color:var(--muted);text-align:center;margin-top:.6rem;line-height:1.6;}
+
+@media(max-width:720px){
+  .look-layout{grid-template-columns:1fr;}
+  .form-row2{grid-template-columns:1fr;}
+}
+
+/* ════════════════════════════════
+   CART OVERLAY
+════════════════════════════════ */
+.cart-overlay{display:none;position:fixed;inset:0;z-index:500;}
+.cart-bd{position:absolute;inset:0;background:rgba(26,14,0,.5);}
+.cart-panel{position:absolute;right:0;top:0;bottom:0;width:min(390px,100vw);background:var(--white);display:flex;flex-direction:column;border-left:3px solid var(--dark);}
+.cp-head{padding:1rem 1.3rem;border-bottom:3px solid var(--dark);display:flex;justify-content:space-between;align-items:center;}
+.cp-head h2{font-family:var(--font-heading);font-weight:700;font-size:1.15rem;}
+.cp-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);}
+.cp-close:hover{color:var(--mag);}
+.cp-body{flex:1;overflow-y:auto;padding:.9rem 1.3rem;}
+.cp-empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.85rem;}
+.ci{display:flex;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.ci-img{width:54px;height:54px;background:var(--papery);border:2px solid var(--dark);border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-name{font-weight:700;font-size:.85rem;color:var(--dark);}
+.ci-size{font-size:.7rem;color:var(--muted);margin-top:.1rem;}
+.ci-price{font-weight:700;color:var(--mag);font-size:.88rem;margin-top:.15rem;}
+.qrow{display:flex;align-items:center;gap:.35rem;margin-top:.3rem;}
+.qb{width:22px;height:22px;border:2px solid var(--dark);background:none;border-radius:50%;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.qb:hover{background:var(--mag);color:#fff;border-color:var(--mag);}
+.qv{font-size:.8rem;font-weight:700;min-width:12px;text-align:center;}
+.ci-rm{background:none;border:none;color:var(--blush);cursor:pointer;font-size:.95rem;}
+.ci-rm:hover{color:var(--mag);}
+.cp-foot{padding:1rem 1.3rem;border-top:3px solid var(--dark);}
+.tot-row{display:flex;justify-content:space-between;font-weight:700;font-size:1rem;margin-bottom:.9rem;}
+.wa-btn{display:block;width:100%;padding:.9rem;background:#25D366;color:#fff;border:2px solid var(--dark);border-radius:2rem;font-size:.85rem;font-weight:700;cursor:pointer;text-align:center;font-family:var(--font-ui);transition:background .15s;}
+.wa-btn:hover{background:#1da851;}
+.cart-note{font-size:.68rem;color:var(--muted);text-align:center;margin-top:.45rem;}
+
+/* ════════════════════════════════
+   SIZE MODAL
+════════════════════════════════ */
+.sz-modal{display:none;position:fixed;inset:0;z-index:600;align-items:center;justify-content:center;}
+.sz-modal.open{display:flex;}
+.sz-bd{position:absolute;inset:0;background:rgba(26,14,0,.55);}
+.sz-box{position:relative;background:var(--white);border:3px solid var(--dark);border-radius:1.4rem;padding:1.7rem;width:min(340px,90vw);}
+.sz-box h3{font-family:var(--font-heading);font-weight:700;font-size:1.1rem;margin-bottom:.2rem;}
+.sz-box p{font-size:.8rem;color:var(--muted);margin-bottom:1rem;}
+.sz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:1rem;}
+.sz-opt{padding:.52rem;text-align:center;border:2px solid var(--dark);border-radius:.8rem;cursor:pointer;font-size:.83rem;font-weight:700;transition:all .15s;color:var(--dark);background:none;font-family:var(--font-ui);}
+.sz-opt:hover{border-color:var(--mag);}
+.sz-opt.sel{background:var(--mag);color:#fff;border-color:var(--dark);}
+.sz-confirm{width:100%;padding:.75rem;background:var(--mag);color:#fff;border:2px solid var(--dark);border-radius:2rem;font-size:.82rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);}
+.sz-confirm:hover{transform:translateY(-2px);}
+
+/* ════════════════════════════════
+   PRODUCT DETAIL MODAL
+════════════════════════════════ */
+.pd-modal{display:none;position:fixed;inset:0;z-index:700;align-items:center;justify-content:center;padding:1rem;}
+.pd-modal.open{display:flex;}
+.pd-bd{position:absolute;inset:0;background:rgba(26,14,0,.6);}
+.pd-box{
+  position:relative;background:var(--white);border:3px solid var(--dark);border-radius:1.6rem;
+  width:min(820px,100%);max-height:90vh;overflow-y:auto;
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.pd-box::-webkit-scrollbar{width:4px;}
+.pd-box::-webkit-scrollbar-thumb{background:var(--border);}
+.pd-gallery{position:relative;background:var(--papery);min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:1.3rem 0 0 1.3rem;}
+.pd-main-img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:opacity .3s;}
+.pd-main-emoji{font-size:7rem;z-index:1;}
+.pd-thumb-row{position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);display:flex;gap:.4rem;z-index:2;}
+.pd-thumb{width:46px;height:46px;border-radius:.6rem;border:2px solid var(--dark);background:var(--white);overflow:hidden;cursor:pointer;transition:border-color .15s;flex-shrink:0;}
+.pd-thumb img{width:100%;height:100%;object-fit:cover;}
+.pd-thumb.active{border-color:var(--mag);}
+.pd-close{position:absolute;top:.8rem;right:.8rem;background:#fff;border:2px solid var(--dark);width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;color:var(--dark);}
+.pd-close:hover{background:var(--mag);color:#fff;}
+.pd-info{padding:2rem 1.8rem;display:flex;flex-direction:column;gap:.9rem;}
+.pd-cat{font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--fus);font-weight:700;}
+.pd-name{font-family:var(--font-heading);font-weight:700;font-size:1.6rem;line-height:1.15;color:var(--dark);}
+.pd-price{font-size:1.3rem;font-weight:700;color:var(--mag);}
+.pd-price .pd-old{font-size:.9rem;color:var(--blush);text-decoration:line-through;margin-left:.4rem;font-weight:400;}
+.pd-section-label{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:.4rem;}
+.color-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.color-swatch{
+  width:30px;height:30px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:all .15s;position:relative;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.color-swatch:hover{transform:scale(1.12);}
+.color-swatch.active{border-color:var(--dark);box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--dark);}
+.color-label{font-size:.8rem;color:var(--muted);margin-left:.2rem;}
+.pd-sizes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;}
+.pd-sz{padding:.48rem;text-align:center;border:2px solid var(--dark);border-radius:.7rem;cursor:pointer;font-size:.78rem;font-weight:700;transition:all .15s;color:var(--dark);background:none;font-family:var(--font-ui);}
+.pd-sz:hover{border-color:var(--mag);}
+.pd-sz.sel{background:var(--mag);color:#fff;border-color:var(--dark);}
+.pd-desc{font-size:.82rem;color:var(--muted);line-height:1.7;}
+.pd-add-btn{background:var(--mag);color:#fff;border:2px solid var(--dark);padding:.9rem;border-radius:2rem;font-size:.85rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);transition:all .15s;width:100%;}
+.pd-add-btn:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--dark);}
+.pd-look-btn{background:var(--dark);color:#fff;border:2px solid var(--dark);padding:.9rem;border-radius:2rem;font-size:.85rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);transition:background .15s;width:100%;margin-top:.55rem;}
+.pd-look-btn:hover{background:var(--mag);}
+.pd-wa-btn{background:none;border:2px solid var(--dark);color:var(--dark);padding:.7rem;border-radius:2rem;font-size:.8rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);width:100%;transition:all .15s;margin-top:.55rem;}
+.pd-wa-btn:hover{border-color:#25D366;color:#25D366;}
+@media(max-width:640px){
+  .pd-box{grid-template-columns:1fr;max-height:95vh;}
+  .pd-gallery{min-height:260px;border-radius:1.3rem 1.3rem 0 0;}
+  .pd-info{padding:1.3rem 1.2rem;}
+}
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+.site-footer{background:var(--dark);color:#fff;padding:3.5rem 2rem 1.5rem;margin-top:auto;border-top:6px solid var(--mag);}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2rem;margin-bottom:2rem;}
+.footer-col h4{font-family:var(--font-heading);font-weight:700;font-size:.95rem;margin-bottom:.8rem;color:var(--rose);}
+.footer-col p,.footer-col a{font-size:.78rem;color:rgba(255,255,255,.65);text-decoration:none;line-height:1.9;display:block;}
+.footer-col a:hover{color:var(--rose);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;}
+.footer-bottom p{font-size:.68rem;color:rgba(255,255,255,.35);letter-spacing:.02em;}
+.socials{display:flex;gap:.8rem;}
+.socials a{font-size:.78rem;color:rgba(255,255,255,.45);text-decoration:none;}
+.socials a:hover{color:var(--rose);}
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+.toast{position:fixed;bottom:1.6rem;left:50%;transform:translateX(-50%);background:var(--mag);color:#fff;padding:.7rem 1.6rem;border-radius:2rem;font-size:.82rem;font-weight:700;z-index:700;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;border:2px solid var(--dark);}
+.toast.show{opacity:1;}
+
+/* ════════════════════════════════
+   RESPONSIVE HELPERS
+════════════════════════════════ */
+/* ---- TABLET (≤900px) ---- */
+@media(max-width:900px){
+  .features{grid-template-columns:repeat(3,1fr);}
+  .cat-cards{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ---- MOBILE (≤640px) ---- */
+@media(max-width:640px){
+  .nav-links-desktop{display:none;}
+  .hamburger{display:block;}
+  .nav-top{padding:.8rem 1rem;}
+  .logo{font-size:1.05rem;}
+  .hero{padding:4rem 1rem 3.5rem;}
+  .hero::before,.hero::after{font-size:2.6rem;}
+  .cat-bar{padding:.7rem 1rem;}
+  .srch-wrap{margin-left:0;width:100%;}
+  .srch-wrap input{width:100%;}
+  .catalog-wrap{padding:1.5rem 1rem 3rem;}
+  .look-wrap{padding:1.5rem 1rem 3rem;}
+  .about-body{padding:2.5rem 1rem;}
+  .features{grid-template-columns:repeat(2,1fr);padding:3rem 1rem;}
+  .cat-cards{grid-template-columns:repeat(2,1fr);}
+  .cat-card:nth-child(odd),.cat-card:nth-child(even){transform:none;}
+  .home-cats{padding:1rem 1rem 3rem;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+  .pd-sizes-grid{grid-template-columns:repeat(3,1fr);}
+  .sz-grid{grid-template-columns:repeat(3,1fr);}
+}
+
+/* ---- MOBILE PEQUEÑO (≤420px) ---- */
+@media(max-width:420px){
+  .features{grid-template-columns:1fr 1fr;}
+  .cat-cards{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-sub{font-size:1.05rem;}
+}
+</style>
+</head>
+<!-- Runtime fix: convierto rutas absolutas "/Img/..." a relativas "Img/..." para evitar 404 en GitHub Pages -->
+<!-- #SCRIPT_HEAD -->
+<body>
+
+<!-- #EDITAR — Texto de la barra de anuncio (arriba de todo el sitio) -->
+<div class="ann">📦 Envíos disponibles &nbsp;·&nbsp; Pago contra entrega &nbsp;·&nbsp; Atención personalizada</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-top">
+    <!-- #EDITAR — Logo (imagen) y nombre de marca en el menú -->
+    <a class="logo" href="#" onclick="showView('inicio');return false;">
+      <img class="logo-icon" src="./Img/marca/logo.png" alt="Mi Tienda" onerror="this.style.display='none'">
+      Mi <em>Tienda</em>
+    </a>
+    <ul class="nav-links-desktop">
+      <li><a onclick="showView('inicio')" id="nav-inicio" class="active">Inicio</a></li>
+      <li><a onclick="showView('catalogo')" id="nav-catalogo">Catálogo</a></li>
+      <li><a onclick="showView('look')" id="nav-look">🎁 Pedido Personalizado</a></li>
+      <li><a onclick="showView('nosotros')" id="nav-nosotros">Nosotros</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="openCart()" aria-label="Carrito">🛒<span class="cbadge" id="cart-count">0</span></button>
+      <button class="hamburger" onclick="toggleMob()" aria-label="Menú">☰</button>
+    </div>
+  </div>
+  <div class="mob-drawer" id="mob-drawer">
+    <a onclick="showView('inicio');closeMob()">Inicio</a>
+    <a onclick="showView('catalogo');closeMob()">Catálogo</a>
+    <a onclick="showView('look');closeMob()">🎁 Pedido Personalizado</a>
+    <a onclick="showView('nosotros');closeMob()">Nosotros</a>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     VIEW: INICIO
+════════════════════════════════════════ -->
+<div class="view active" id="view-inicio">
+  <!-- #EDITAR — Texto principal del hero (lo primero que ve el cliente) -->
+  <section class="hero">
+    <p class="hero-eye">Productos · Calidad · Confianza</p>
+    <h1 class="hero-title">Calidad<br>única<br>en cada <em>producto</em>.</h1>
+    <p class="hero-sub">Los mejores productos, con la calidad y atención que merecés.</p>
+    <button class="btn btn-primary" onclick="showView('catalogo')">Ver catálogo</button>
+    <button class="btn btn-ghost" onclick="showView('look')">Pedir personalizado</button>
+  </section>
+
+  <!-- #EDITAR — Frases de la cinta animada (se repiten 2 veces para el efecto de scroll continuo) -->
+  <div class="strip">
+    <div class="strip-track">
+      <span class="strip-item">Envíos disponibles</span>
+      <span class="strip-item">Calidad garantizada</span>
+      <span class="strip-item">Pago contra entrega</span>
+      <span class="strip-item">Atención personalizada</span>
+      <span class="strip-item">WhatsApp directo</span>
+      <span class="strip-item">Envíos disponibles</span>
+      <span class="strip-item">Calidad garantizada</span>
+      <span class="strip-item">Pago contra entrega</span>
+      <span class="strip-item">Atención personalizada</span>
+      <span class="strip-item">WhatsApp directo</span>
+    </div>
+  </div>
+
+  <!-- #EDITAR — Título de la sección "Explora por categoría" -->
+  <div style="padding:4rem 2rem 0;text-align:center;">
+    <p class="sec-label">Explora por categoría</p>
+    <h2 class="sec-title">Encuentra tu producto</h2>
+  </div>
+  <!-- #EDITAR — Tarjetas de categorías en la portada (icono, nombre, descripción corta) -->
+  <div class="home-cats">
+    <div class="cat-cards">
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('destacados')">
+        <div class="cat-card-icon">⭐</div>
+        <p class="cat-card-label">Destacados</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('nuevos')">
+        <div class="cat-card-icon">🆕</div>
+        <p class="cat-card-label">Nuevos</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('ofertas')">
+        <div class="cat-card-icon">🏷️</div>
+        <p class="cat-card-label">Ofertas</p>
+        <p class="cat-card-sub"></p>
+      </div>
+      <div class="cat-card" onclick="showView('catalogo');filterFromHome('especiales')">
+        <div class="cat-card-icon">✨</div>
+        <p class="cat-card-label">Especiales</p>
+        <p class="cat-card-sub"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- #EDITAR — Bloques de "por qué comprar con nosotros" (icono, título, descripción) -->
+  <div class="features">
+    <div class="feat"><div class="feat-icon">⭐</div><p class="feat-title">Calidad</p><p class="feat-desc">Productos seleccionados.</p></div>
+    <div class="feat"><div class="feat-icon">💬</div><p class="feat-title">WhatsApp</p><p class="feat-desc">Atención personalizada.</p></div>
+    <div class="feat"><div class="feat-icon">🚚</div><p class="feat-title">Envíos</p><p class="feat-desc">A todo el país.</p></div>
+    <div class="feat"><div class="feat-icon">↩️</div><p class="feat-title">Cambios</p><p class="feat-desc">Sin complicaciones.</p></div>
+    <div class="feat"><div class="feat-icon">🏧</div><p class="feat-title">Contra entrega</p><p class="feat-desc">Paga al recibir.</p></div>
+  </div>
+
+  <div class="ig-section">
+    <h2>Síguenos en Instagram</h2>
+    <p>Síguenos para ver nuestras novedades</p>
+    <!-- #EDITAR — Enlace y nombre de usuario de Instagram -->
+    <a href="https://www.instagram.com/mitienda" target="_blank" class="ig-handle">@mitienda</a>
+  </div>
+
+  <!-- FOOTER inside inicio view -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <!-- #EDITAR — Nombre de marca y descripción corta en el footer -->
+        <h4>🏪 Mi Tienda</h4>
+        <p id="footer-brand-desc">Productos de calidad. Honduras.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <a onclick="showView('inicio')" style="cursor:pointer;">Inicio</a>
+        <a onclick="showView('catalogo')" style="cursor:pointer;">Catálogo</a>
+        <a onclick="showView('look')" style="cursor:pointer;">Pedido Personalizado</a>
+        <a onclick="showView('nosotros')" style="cursor:pointer;">Nosotros</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <!-- #EDITAR — Número de WhatsApp en formato wa.me (código de país + número, sin espacios/guiones) -->
+        <a href="https://wa.me/5049606-0472" target="_blank">💬 WhatsApp</a>
+        <!-- #EDITAR — Enlace de Instagram -->
+        <a href="https://www.instagram.com/mitienda">📸 Instagram</a>
+        <!-- #EDITAR — Enlace de Facebook -->
+        <a href="https://www.facebook.com/" target="_blank">📘 Facebook</a>
+      </div>
+      <div class="footer-col">
+        <!-- #EDITAR — Datos generales del negocio (envíos, pago, horarios) -->
+        <h4>Info</h4>
+        <p>Envíos a todo el país</p>
+        <p>Pago contra entrega</p>
+        <p>Atención personalizada</p>
+        <p>Pedidos de lun a sáb</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <!-- #EDITAR — Nombre de marca y año en el copyright -->
+      <p>© 2025 Mi Tienda — Todos los derechos reservados</p>
+      <div class="socials">
+        <!-- #EDITAR — Enlaces de redes sociales (footer-bottom) -->
+        <a href="https://www.instagram.com/mitienda" target="_blank">Instagram</a>
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: NOSOTROS
+════════════════════════════════════════ -->
+<div class="view" id="view-nosotros">
+  <!-- #EDITAR — Título y subtítulo del encabezado "Nosotros" -->
+  <div class="about-hero">
+    <h1 id="nosotros-titulo">Nuestra Historia</h1>
+    <p id="nosotros-subtitulo">Una empresa comprometida con la calidad.</p>
+  </div>
+  <div class="about-body">
+    <div class="about-block">
+      <!-- #EDITAR — Imagen 1 de "Nosotros": coloca tu foto en Img/marca/nosotros-1.png (o cambia la ruta) -->
+      <div class="about-img-ph"><img src="./Img/marca/nosotros-1.png" alt="" onerror="this.parentElement.textContent='🖼️'"></div>
+      <!-- #EDITAR — Texto del primer bloque de la historia -->
+      <div class="about-text">
+        <p class="tag" id="nosotros-b1-tag">Nuestros orígenes</p>
+        <h2 id="nosotros-b1-h2">Comenzamos con dedicación</h2>
+        <p id="nosotros-b1-p1">Mi Tienda nació de la pasión por ofrecer lo mejor. Empezamos como un pequeño negocio familiar, atendiendo con cuidado a cada cliente que buscaba algo único.</p>
+        <p id="nosotros-b1-p2">Cada producto que entregamos pasa por un proceso cuidadoso de selección y control de calidad, para que siempre recibas lo mejor.</p>
+      </div>
+    </div>
+    <div class="about-block rev">
+      <!-- #EDITAR — Imagen 2 de "Nosotros": coloca tu foto en Img/marca/nosotros-2.png (o cambia la ruta) -->
+      <div class="about-img-ph"><img src="./Img/marca/nosotros-2.png" alt="" onerror="this.parentElement.textContent='🖼️'"></div>
+      <!-- #EDITAR — Texto del segundo bloque de la historia -->
+      <div class="about-text">
+        <p class="tag" id="nosotros-b2-tag">Lo que nos mueve</p>
+        <h2 id="nosotros-b2-h2">Calidad para todos</h2>
+        <p id="nosotros-b2-p1">Creemos que todos merecen productos de calidad, ya sea de nuestro catálogo o mediante un pedido personalizado. Por eso ofrecemos ambas opciones.</p>
+        <p id="nosotros-b2-p2">Trabajamos contigo desde el primer contacto hasta la entrega, para asegurarnos de que quedes satisfecho con tu compra.</p>
+      </div>
+    </div>
+    <!-- #EDITAR — Los 3 valores de la marca (icono, título, descripción) -->
+    <div class="values">
+      <div class="val-item">
+        <div class="val-icon">💖</div>
+        <p class="val-title">Pasión</p>
+        <p class="val-desc">Amamos lo que hacemos.</p>
+      </div>
+      <div class="val-item">
+        <div class="val-icon">🤝</div>
+        <p class="val-title">Confianza</p>
+        <p class="val-desc">Atención honesta y cercana con cada cliente.</p>
+      </div>
+      <div class="val-item">
+        <div class="val-icon">✨</div>
+        <p class="val-title">Calidad</p>
+        <p class="val-desc">Siempre lo mejor.</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:3rem;">
+      <button class="btn btn-primary" onclick="showView('catalogo')">Ver nuestra colección</button>
+      <!-- #EDITAR — Número de WhatsApp (botón "Escríbenos") -->
+      <a href="https://wa.me/5049606-0472" target="_blank" class="btn btn-ghost" style="text-decoration:none;">Escríbenos</a>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright y enlaces sociales (footer de Nosotros) -->
+      <p>© 2025 Mi Tienda</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/mitienda" target="_blank">Instagram</a>
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: CATÁLOGO
+════════════════════════════════════════ -->
+<div class="view" id="view-catalogo">
+  <!-- #EDITAR — FILTROS DEL CATÁLOGO
+       Si agregas/quitas categorías aquí, el valor de "onclick=filterPill('xxx',...)"
+       debe coincidir exactamente con el campo "cat" de cada producto en products.js
+       Lo mismo aplica para "Para:" con el campo "target" -->
+  <div class="cat-bar">
+    <span class="bar-label">Tipo:</span>
+    <button class="pill active" id="pill-todos" onclick="filterPill('todos',this)">Todos</button>
+    <button class="pill" id="pill-destacados" onclick="filterPill('destacados',this)">Destacados</button>
+    <button class="pill" id="pill-nuevos" onclick="filterPill('nuevos',this)">Nuevos</button>
+    <button class="pill" id="pill-ofertas" onclick="filterPill('ofertas',this)">Ofertas</button>
+    <button class="pill" id="pill-especiales" onclick="filterPill('especiales',this)">Especiales</button>
+    <button class="pill" id="pill-oferta" onclick="filterPill('oferta',this)">Oferta</button>
+    <!-- El filtro "Para:" (público) se oculta solo con JS si ningún producto usa el campo "target" -->
+    <span id="target-filter-group" style="display:contents;">
+      <span class="bar-divider"></span>
+      <span class="bar-label">Para:</span>
+      <button class="pill active" id="tpill-todos" onclick="filterTarget('todos',this)">Todos</button>
+      <button class="pill" id="tpill-hombre" onclick="filterTarget('hombre',this)">Hombre</button>
+      <button class="pill" id="tpill-mujer" onclick="filterTarget('mujer',this)">Mujer</button>
+      <button class="pill" id="tpill-ninos" onclick="filterTarget('ninos',this)">Niños</button>
+      <button class="pill" id="tpill-parejas" onclick="filterTarget('parejas',this)">Parejas / Grupos</button>
+    </span>
+    <div class="srch-wrap">
+      <span class="srch-icon">🔍</span>
+      <input type="text" placeholder="Buscar..." oninput="searchProds(this.value)">
+    </div>
+  </div>
+  <div class="catalog-wrap">
+    <div class="sec-head">
+      <h2>Colección</h2>
+      <span id="prod-count"></span>
+    </div>
+    <div class="grid" id="products-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="eicon">🔍</div>
+      <p style="font-family:var(--font-accent);font-size:1.1rem;">Sin resultados para ese filtro.<br>Prueba con otro, o pide uno personalizado.</p>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright y WhatsApp (footer de Catálogo) -->
+      <p>© 2025 Mi Tienda</p>
+      <div class="socials">
+        <a href="https://wa.me/5049606-0472" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIEW: PEDIDO PERSONALIZADO
+════════════════════════════════════════ -->
+<div class="view" id="view-look">
+  <div class="look-wrap">
+    <!-- #EDITAR — Encabezado de la sección "Pedido Personalizado" -->
+    <div class="look-header">
+      <p class="tag">Pedido especial</p>
+      <h2>Pedido Personalizado 🎁</h2>
+      <p id="personalizado-desc">Sube una imagen de referencia de lo que tienes en mente y cuéntanos los detalles. Te contactaremos por WhatsApp para coordinar la cotización y avanzar con tu pedido.</p>
+    </div>
+    <div class="look-layout">
+      <!-- IZQUIERDA: imagen de referencia -->
+      <div class="look-left">
+        <h3>Imagen de referencia</h3>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" accept="image/*" onchange="handlePhoto(event)">
+          <div class="uz-icon">📸</div>
+          <p class="uz-title">Sube tu imagen de referencia</p>
+          <p class="uz-sub">JPG, PNG · Haz clic o arrastra tu imagen</p>
+        </div>
+        <img class="preview-photo" id="preview-photo" src="" alt="Referencia">
+        <button class="reset-btn" id="reset-btn" onclick="resetPhoto()">✕ Cambiar imagen</button>
+      </div>
+
+      <!-- DERECHA: formulario de pedido especial -->
+      <div class="look-right">
+        <h3>Datos de tu pedido</h3>
+        <div class="form-field">
+          <label for="sp-name">Nombre completo</label>
+          <input type="text" id="sp-name" placeholder="Ej: María López">
+        </div>
+        <div class="form-row2">
+          <div class="form-field">
+            <label for="sp-phone">Número de teléfono</label>
+            <input type="tel" id="sp-phone" placeholder="Ej: 9999-9999">
+          </div>
+          <div class="form-field">
+            <!-- #EDITAR — Opciones del menú "Tipo de pedido" -->
+            <label for="sp-category">Tipo de pedido</label>
+            <select id="sp-category">
+              <option value="Estándar">Estándar</option>
+              <option value="Personalizado">Personalizado</option>
+              <option value="Accesorio">Accesorio</option>
+              <option value="No estoy seguro/a">No estoy seguro/a</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Presupuesto estimado (para cotizar)</label>
+          <!-- #EDITAR — Rangos de presupuesto (ajusta los montos a tus precios reales) -->
+          <div class="budget-chips" id="budget-chips">
+            <button type="button" class="bchip" onclick="pickBudget(this,'Menos de L. 500')">Menos de L. 500</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'L. 500 – 1,000')">L. 500 – 1,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'L. 1,000 – 2,000')">L. 1,000 – 2,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'Más de L. 2,000')">Más de L. 2,000</button>
+            <button type="button" class="bchip" onclick="pickBudget(this,'No estoy seguro/a')">No estoy seguro/a</button>
+          </div>
+          <p class="form-hint">Esto nos ayuda a darte una cotización ajustada a lo que buscas. El precio final se confirma por WhatsApp.</p>
+        </div>
+        <div class="form-field">
+          <label for="sp-comments">Comentarios</label>
+          <textarea id="sp-comments" placeholder="Cuéntanos los detalles de tu pedido: características, cuándo lo necesitas, o cualquier información que nos ayude a entenderlo mejor."></textarea>
+        </div>
+        <button class="special-submit" onclick="sendSpecialOrder()">📲 Enviar pedido por WhatsApp</button>
+        <p class="special-note">Nos pondremos en contacto contigo por WhatsApp para confirmar los detalles y coordinar la entrega.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;">
+      <!-- #EDITAR — Copyright (footer de Pedido Personalizado) -->
+      <p>© 2025 Mi Tienda</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ── PRODUCT DETAIL MODAL ── -->
+<div class="pd-modal" id="pd-modal">
+  <div class="pd-bd" onclick="closePD()"></div>
+  <div class="pd-box">
+    <!-- Galería -->
+    <div class="pd-gallery" id="pd-gallery">
+      <span class="pd-main-emoji" id="pd-main-emoji"></span>
+      <img class="pd-main-img" id="pd-main-img" src="" alt="" style="display:none;">
+      <div class="pd-thumb-row" id="pd-thumb-row"></div>
+      <button class="pd-close" onclick="closePD()">✕</button>
+    </div>
+    <!-- Info -->
+    <div class="pd-info">
+      <p class="pd-cat" id="pd-cat"></p>
+      <h2 class="pd-name" id="pd-name"></h2>
+      <p class="pd-price" id="pd-price"></p>
+
+      <!-- Colores -->
+      <div id="pd-colors-section">
+        <p class="pd-section-label">Color</p>
+        <div class="color-row" id="pd-color-row"></div>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:.3rem;" id="pd-color-name"></p>
+      </div>
+
+      <!-- Tallas (se oculta si el producto no tiene variantes reales de talla) -->
+      <div id="pd-sizes-section">
+        <p class="pd-section-label">Talla</p>
+        <div class="pd-sizes-grid" id="pd-sizes-grid"></div>
+      </div>
+
+      <!-- Descripción -->
+      <p class="pd-desc" id="pd-desc"></p>
+
+      <!-- Acciones -->
+      <button class="pd-add-btn" onclick="pdAddToCart()">Agregar al carrito</button>
+      <button class="pd-look-btn" onclick="openSpecialFromProduct(pdProd)">🎁 Pedir versión personalizada</button>
+      <button class="pd-wa-btn" onclick="pdDirectWA()">💬 Preguntar por WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CART OVERLAY ── -->
+<div class="cart-overlay" id="cart-overlay">
+  <div class="cart-bd" onclick="closeCart()"></div>
+  <div class="cart-panel">
+    <div class="cp-head"><h2>Mi carrito</h2><button class="cp-close" onclick="closeCart()">✕</button></div>
+    <div class="cp-body" id="cp-body"></div>
+    <div class="cp-foot">
+      <div class="tot-row"><span>Total</span><span id="cart-total">L. 0.00</span></div>
+      <button class="wa-btn" onclick="sendWA()">📲 Pedir por WhatsApp</button>
+      <p class="cart-note">Te llevaremos a WhatsApp con tu pedido listo</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SIZE MODAL ── -->
+<div class="sz-modal" id="sz-modal">
+  <div class="sz-bd" onclick="closeSz()"></div>
+  <div class="sz-box">
+    <h3 id="sz-title"></h3>
+    <p>Selecciona tu talla</p>
+    <div class="sz-grid" id="sz-grid"></div>
+    <button class="sz-confirm" onclick="confirmAdd()">Agregar al carrito</button>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script src="products.js"></script>
+<!-- #SCRIPT_MAIN -->
+</body>
+</html>
